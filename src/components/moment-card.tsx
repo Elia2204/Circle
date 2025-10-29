@@ -43,6 +43,12 @@ export function MomentCard({ moment }: MomentCardProps) {
       setSliderValue(0);
     }
   };
+  
+  const sliderStyle = {
+    '--value': sliderValue,
+    background: `linear-gradient(to right, hsl(var(--accent)) 0%, hsl(var(--accent)) ${sliderValue}%, hsla(var(--accent) / 0.3) ${sliderValue}%, hsla(var(--accent) / 0.3) 100%)`
+  } as React.CSSProperties;
+
 
   return (
     <Card className="w-full max-w-md overflow-hidden border-none bg-card shadow-xl transition-all duration-300 ease-out hover:scale-105 hover:-translate-y-2">
@@ -97,12 +103,6 @@ export function MomentCard({ moment }: MomentCardProps) {
             <div className={`absolute inset-0 bg-gradient-to-t from-black/80 to-transparent transition-all duration-500 ${isRevealing ? 'opacity-100' : 'opacity-0'}`} />
             <div className="absolute bottom-6 left-0 right-0 flex flex-col items-center px-6">
                 <div className="relative w-full h-12">
-                     <div className="absolute inset-0 bg-white/10 rounded-full backdrop-blur-sm overflow-hidden">
-                        <div 
-                            className="h-full bg-accent"
-                            style={{ width: `${sliderValue}%`}}
-                        />
-                     </div>
                      <input
                         type="range"
                         min="0"
@@ -111,9 +111,10 @@ export function MomentCard({ moment }: MomentCardProps) {
                         onChange={handleSliderChange}
                         onMouseUp={handleSliderRelease}
                         onTouchEnd={handleSliderRelease}
+                        style={sliderStyle}
                         className={cn(
-                            "absolute inset-0 w-full h-full appearance-none bg-transparent cursor-pointer m-0",
-                            "[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-12 [&::-webkit-slider-thumb]:w-12 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-accent [&::-webkit-slider-thumb]:cursor-pointer",
+                            "w-full h-12 appearance-none rounded-full cursor-pointer m-0 bg-white/10 backdrop-blur-sm",
+                            "[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-12 [&::-webkit-slider-thumb]:w-12 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-accent [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:border-none",
                             "[&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:h-12 [&::-moz-range-thumb]:w-12 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-accent [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:border-none"
                         )}
                      />
