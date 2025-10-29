@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Search as SearchIcon } from 'lucide-react';
+import Link from 'next/link';
 
 export default function SearchPage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -38,9 +39,10 @@ export default function SearchPage() {
     const currentUserRef = doc(firestore, 'users', currentUser.uid);
     const targetUserRef = doc(firestore, 'users', targetUserId);
     
-    const isFollowing = currentUser?.reloadUserInfo?.customAttributes?.following?.includes(targetUserId);
+    // This is a temporary check and will be improved with real-time data
+    const tempIsFollowing = currentUser?.reloadUserInfo?.customAttributes?.following?.includes(targetUserId);
 
-    if (isFollowing) {
+    if (tempIsFollowing) {
       // Unfollow
       await updateDoc(currentUserRef, {
         following: arrayRemove(targetUserId)
@@ -107,14 +109,16 @@ export default function SearchPage() {
           const avatar = getAvatar(user.avatarId);
           return (
             <div key={user.id} className="flex items-center space-x-4 rounded-lg bg-card p-3">
-              <Avatar>
-                <AvatarImage src={avatar.imageUrl} alt={(user as any).name} data-ai-hint={avatar.imageHint} />
-                <AvatarFallback>{(user as any).name?.charAt(0)}</AvatarFallback>
-              </Avatar>
-              <div className="flex-1">
-                <p className="font-semibold">{(user as any).name}</p>
-                <p className="text-sm text-muted-foreground">@{user.username}</p>
-              </div>
+              <Link href={`/profile/${user.id}`} className='flex items-center space-x-4 flex-1'>
+                <Avatar>
+                  <AvatarImage src={avatar.imageUrl} alt={(user as any).name} data-ai-hint={avatar.imageHint} />
+                  <AvatarFallback>{(user as any).name?.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                  <p className="font-semibold">{(user as any).name}</p>
+                  <p className="text-sm text-muted-foreground">@{user.username}</p>
+                </div>
+              </Link>
               <div className="flex space-x-2">
                 <Button 
                   size="sm" 
