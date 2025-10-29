@@ -1,6 +1,6 @@
 'use client';
 import { MomentCard } from '@/components/moment-card';
-import { useCollection, useFirestore, useUser } from '@/firebase';
+import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 
 // Define types for better type-safety
@@ -29,11 +29,17 @@ export default function FeedPage() {
 
   // A real-world query would be more complex, probably filtering by friends/followers
   // For now, we fetch all posts from all users for demonstration
-  const postsQuery = query(collection(firestore, 'posts'), orderBy('createdAt', 'desc'));
+  const postsQuery = useMemoFirebase(
+    () => (firestore ? query(collection(firestore, 'posts'), orderBy('createdAt', 'desc')) : null),
+    [firestore]
+  );
   
   const { data: posts, isLoading: postsLoading } = useCollection<Post>(postsQuery);
 
-  const usersQuery = collection(firestore, 'users');
+  const usersQuery = useMemoFirebase(
+    () => (firestore ? collection(firestore, 'users') : null),
+    [firestore]
+  );
   const { data: users, isLoading: usersLoading } = useCollection<User>(usersQuery);
 
   if (postsLoading || usersLoading) {
