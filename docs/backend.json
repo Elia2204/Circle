@@ -30,6 +30,20 @@
         "privacy": {
           "type": "string",
           "description": "Privacy setting for the user account (public/private)."
+        },
+        "followers": {
+          "type": "array",
+          "description": "A list of user IDs that follow this user.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "following": {
+          "type": "array",
+          "description": "A list of user IDs that this user follows.",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [
