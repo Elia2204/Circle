@@ -2,7 +2,7 @@
 
 import { useDoc, useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import { collection, doc, query, where } from 'firebase/firestore';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -25,6 +25,7 @@ export default function UserProfilePage() {
   const { userId } = useParams();
   const firestore = useFirestore();
   const { user: currentUser } = useUser();
+  const router = useRouter();
 
   const isCurrentUserProfile = currentUser?.uid === userId;
 
@@ -58,11 +59,11 @@ export default function UserProfilePage() {
             <AvatarFallback className="text-4xl">{user.name.charAt(0)}</AvatarFallback>
           </Avatar>
            {isCurrentUserProfile && (
-            <Link href="/settings" className="absolute bottom-1 right-1">
-                <Button variant="secondary" size="icon" className="h-8 w-8 rounded-full">
+            <button onClick={() => router.push('/settings')} className="absolute bottom-1 right-1">
+                <div className="h-8 w-8 rounded-full bg-secondary flex items-center justify-center">
                     <Settings className="h-4 w-4" />
-                </Button>
-            </Link>
+                </div>
+            </button>
            )}
         </div>
 
