@@ -1,0 +1,14 @@
+{
+  "extends": [
+    "next/core-web-vitals",
+    "plugin:sonarjs/recommended",
+    "prettier"
+  ],
+  "plugins": ["sonarjs", "prettier"],
+  "rules": {
+    "prettier/prettier": "warn",
+    "no-unused-vars": "warn",
+    "no-console": "warn",
+    "sonarjs/no-duplicate-string": "warn"
+  }
+}
