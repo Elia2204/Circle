@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from './ui/button';
 import { Heart, MessageCircle, Send } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 type MomentCardProps = {
   moment: Moment & { user: User };
@@ -25,7 +26,9 @@ export function MomentCard({ moment }: MomentCardProps) {
   const handleSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(e.target.value, 10);
     setSliderValue(value);
-    if (value === 100 && !isRevealed) {
+    if (value >= 95 && !isRevealed) {
+      // Set to 100 to complete the slide
+      setSliderValue(100);
       setIsRevealing(true);
       setTimeout(() => {
         setIsRevealed(true);
@@ -35,7 +38,8 @@ export function MomentCard({ moment }: MomentCardProps) {
   };
   
   const handleSliderRelease = () => {
-    if (sliderValue < 100) {
+    if (sliderValue < 95) {
+      // Snap back to 0 if not revealed
       setSliderValue(0);
     }
   };
@@ -92,7 +96,13 @@ export function MomentCard({ moment }: MomentCardProps) {
             )}
             <div className={`absolute inset-0 bg-gradient-to-t from-black/80 to-transparent transition-all duration-500 ${isRevealing ? 'opacity-100' : 'opacity-0'}`} />
             <div className="absolute bottom-6 left-0 right-0 flex flex-col items-center px-6">
-                <div className="relative w-full">
+                <div className="relative w-full h-12">
+                     <div className="absolute inset-0 bg-white/10 rounded-full backdrop-blur-sm overflow-hidden">
+                        <div 
+                            className="h-full bg-accent"
+                            style={{ width: `${sliderValue}%`}}
+                        />
+                     </div>
                      <input
                         type="range"
                         min="0"
@@ -101,12 +111,18 @@ export function MomentCard({ moment }: MomentCardProps) {
                         onChange={handleSliderChange}
                         onMouseUp={handleSliderRelease}
                         onTouchEnd={handleSliderRelease}
-                        className="w-full h-12 appearance-none bg-white/10 rounded-full cursor-pointer backdrop-blur-sm [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-12 [&::-webkit-slider-thumb]:w-12 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-accent"
-                        style={{
-                            background: `linear-gradient(to right, hsl(var(--accent)) ${sliderValue}%, transparent ${sliderValue}%)`
-                        }}
+                        className={cn(
+                            "absolute inset-0 w-full h-full appearance-none bg-transparent cursor-pointer m-0",
+                            "[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-12 [&::-webkit-slider-thumb]:w-12 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-accent [&::-webkit-slider-thumb]:cursor-pointer",
+                            "[&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:h-12 [&::-moz-range-thumb]:w-12 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-accent [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:border-none"
+                        )}
                      />
-                     <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-accent-foreground pointer-events-none">Slide to reveal</span>
+                     <span 
+                        className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-accent-foreground pointer-events-none transition-opacity duration-200"
+                        style={{ opacity: 1 - (sliderValue / 50) }}
+                     >
+                        Slide to reveal
+                    </span>
                 </div>
             </div>
           </div>
