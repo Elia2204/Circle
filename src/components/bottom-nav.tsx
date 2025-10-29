@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, MessageCircle, PlusSquare, User } from 'lucide-react';
+import { Home, MessageCircle, PlusSquare, Search, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
   { href: '/feed', icon: Home, label: 'Feed' },
   { href: '/chat', icon: MessageCircle, label: 'Chat' },
   { href: '/create', icon: PlusSquare, label: 'Create' },
+  { href: '/search', icon: Search, label: 'Search' },
   { href: '/profile', icon: User, label: 'Profile' },
 ];
 
@@ -17,7 +18,7 @@ export function BottomNav() {
 
   return (
     <footer className="fixed bottom-0 left-0 right-0 z-50 h-20 border-t border-white/10 bg-background/50 backdrop-blur-lg">
-      <nav className="mx-auto grid h-full max-w-lg grid-cols-4 items-center">
+      <nav className="mx-auto grid h-full max-w-lg grid-cols-5 items-center">
         {navItems.map((item) => (
           <Link
             key={item.label}
