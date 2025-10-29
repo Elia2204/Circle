@@ -18,6 +18,7 @@ interface FirebaseProviderProps {
 interface UserAuthState {
   user: User | null;
   isUserLoading: boolean;
+  isRedirectResultLoading: boolean;
   userError: Error | null;
 }
 
@@ -30,6 +31,7 @@ export interface FirebaseContextState {
   // User authentication state
   user: User | null;
   isUserLoading: boolean; // True during initial auth check
+  isRedirectResultLoading: boolean; // True while processing redirect result
   userError: Error | null; // Error from auth listener
 }
 
@@ -40,6 +42,7 @@ export interface FirebaseServicesAndUser {
   auth: Auth;
   user: User | null;
   isUserLoading: boolean;
+  isRedirectResultLoading: boolean;
   userError: Error | null;
 }
 
@@ -47,6 +50,7 @@ export interface FirebaseServicesAndUser {
 export interface UserHookResult { // Renamed from UserAuthHookResult for consistency if desired, or keep as UserAuthHookResult
   user: User | null;
   isUserLoading: boolean;
+  isRedirectResultLoading: boolean;
   userError: Error | null;
 }
 
@@ -65,22 +69,24 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
   const [userAuthState, setUserAuthState] = useState<UserAuthState>({
     user: null,
     isUserLoading: true, // Start loading until first auth event
+    isRedirectResultLoading: true, // Also start loading for redirect result
     userError: null,
   });
 
   // Effect to subscribe to Firebase auth state changes
   useEffect(() => {
     if (!auth) { // If no Auth service instance, cannot determine user state
-      setUserAuthState({ user: null, isUserLoading: false, userError: new Error("Auth service not provided.") });
+      setUserAuthState({ user: null, isUserLoading: false, isRedirectResultLoading: false, userError: new Error("Auth service not provided.") });
       return;
     }
 
-    // Handle Google Sign In redirect result
+    // Handle Google Sign In redirect result first
     getRedirectResult(auth)
       .then((result) => {
+        // This will be null if there's no redirect result
         if (result) {
           // User has successfully signed in with Google.
-          // No further action is needed here as onAuthStateChanged will handle the user state.
+          // The onAuthStateChanged listener will handle the user object update.
         }
       })
       .catch((error) => {
@@ -89,55 +95,31 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
           const pendingCred = GoogleAuthProvider.credentialFromError(error);
           const email = error.customData.email;
           if (email && pendingCred) {
-             // Here you would typically ask the user for their password for the existing account
-             // For simplicity in this non-interactive flow, we assume we can link directly
-             // In a real app, you would get the password and call:
-             // signInWithEmailAndPassword(auth, email, password).then(userCredential => {
-             //   linkWithCredential(userCredential.user, pendingCred);
-             // });
-             // Since we can't ask for a password, we'll just log this situation.
-             // The user will need to sign in with their original method first.
+             // In a real app, you would prompt for the password.
+             // For now, we'll log and let the user sign in with their original method.
              console.warn(`User with email ${email} already exists. To link accounts, sign in with your original method first.`);
           }
         } else {
           console.error("FirebaseProvider: getRedirectResult error:", error);
+          setUserAuthState(prevState => ({ ...prevState, userError: error }));
         }
+      }).finally(() => {
+        // Finished processing the redirect, whether it succeeded or failed.
+        setUserAuthState(prevState => ({ ...prevState, isRedirectResultLoading: false }));
       });
 
-
-    setUserAuthState({ user: null, isUserLoading: true, userError: null }); // Reset on auth instance change
 
     const unsubscribe = onAuthStateChanged(
       auth,
       (firebaseUser) => { // Auth state determined
-        if (firebaseUser && auth.currentUser) {
-            // After a redirect, we might have a pending credential from the error handler
-            const pendingCredString = sessionStorage.getItem('pending-cred');
-            if (pendingCredString) {
-                sessionStorage.removeItem('pending-cred');
-                const pendingCred = JSON.parse(pendingCredString);
-                const credential = GoogleAuthProvider.credential(pendingCred.idToken, pendingCred.accessToken);
-                linkWithCredential(auth.currentUser, credential)
-                    .then(() => {
-                        console.log('Successfully linked accounts');
-                        setUserAuthState({ user: auth.currentUser, isUserLoading: false, userError: null });
-                    })
-                    .catch((linkError) => {
-                        console.error('Error linking accounts:', linkError);
-                        setUserAuthState({ user: auth.currentUser, isUserLoading: false, userError: linkError });
-                    });
-            } else {
-                 setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
-            }
-        } else {
-            setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
-        }
+        setUserAuthState(prevState => ({ ...prevState, user: firebaseUser, isUserLoading: false }));
       },
       (error) => { // Auth listener error
         console.error("FirebaseProvider: onAuthStateChanged error:", error);
-        setUserAuthState({ user: null, isUserLoading: false, userError: error });
+        setUserAuthState({ user: null, isUserLoading: false, isRedirectResultLoading: false, userError: error });
       }
     );
+
     return () => unsubscribe(); // Cleanup
   }, [auth]); // Depends on the auth instance
 
@@ -149,9 +131,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       firebaseApp: servicesAvailable ? firebaseApp : null,
       firestore: servicesAvailable ? firestore : null,
       auth: servicesAvailable ? auth : null,
-      user: userAuthState.user,
-      isUserLoading: userAuthState.isUserLoading,
-      userError: userAuthState.userError,
+      ...userAuthState,
     };
   }, [firebaseApp, firestore, auth, userAuthState]);
 
@@ -184,6 +164,7 @@ export const useFirebase = (): FirebaseServicesAndUser => {
     auth: context.auth,
     user: context.user,
     isUserLoading: context.isUserLoading,
+    isRedirectResultLoading: context.isRedirectResultLoading,
     userError: context.userError,
   };
 };
@@ -222,22 +203,24 @@ export function useMemoFirebase<T>(factory: () => T, deps: DependencyList): T | 
  * This provides the User object, loading status, and any auth errors.
  * @returns {UserHookResult} Object with user, isUserLoading, userError.
  */
-export const useUser = (): UserHookResult => { // Renamed from useAuthUser
-  const { user, isUserLoading, userError } = useFirebase(); // Leverages the main hook
-  return { user, isUserLoading, userError };
+export const useUser = (): UserHookResult => {
+  const { user, isUserLoading, isRedirectResultLoading, userError } = useFirebase();
+  return { user, isUserLoading, isRedirectResultLoading, userError };
 };
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
-  const { user, isUserLoading } = useUser();
+  const { user, isUserLoading, isRedirectResultLoading } = useUser();
   const router = useRouter();
 
+  const isLoading = isUserLoading || isRedirectResultLoading;
+
   useEffect(() => {
-    if (!isUserLoading && !user) {
+    if (!isLoading && !user) {
       router.push('/login');
     }
-  }, [user, isUserLoading, router]);
+  }, [user, isLoading, router]);
 
-  if (isUserLoading || !user) {
+  if (isLoading || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <p>Loading...</p>

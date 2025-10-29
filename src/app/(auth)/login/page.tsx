@@ -9,16 +9,18 @@ import { Logo } from '@/components/logo';
 import { useUser } from '@/firebase';
 
 export default function LoginPage() {
-  const { user, isUserLoading } = useUser();
+  const { user, isUserLoading, isRedirectResultLoading } = useUser();
   const router = useRouter();
 
+  const isLoading = isUserLoading || isRedirectResultLoading;
+
   useEffect(() => {
-    if (!isUserLoading && user) {
+    if (!isLoading && user) {
       router.push('/feed');
     }
-  }, [user, isUserLoading, router]);
+  }, [user, isLoading, router]);
 
-  if (isUserLoading || user) {
+  if (isLoading || user) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <p>Loading...</p>
