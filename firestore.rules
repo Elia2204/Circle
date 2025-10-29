@@ -1,0 +1,100 @@
+/**
+ * @file Firebase Security Rules for Circle App
+ *
+ * @core_philosophy This ruleset enforces a strict user-ownership model for user profiles, posts, and reveals.
+ * Friendship documents allow access to either user involved in the friendship.
+ *
+ * @data_structure
+ * - /users/{userId}: User profile data, owned by the user.
+ * - /users/{userId}/posts/{postId}: Posts created by a specific user, owned by the user.
+ * - /users/{userId}/posts/{postId}/reveals/{revealId}: Reveals for a specific post, owned by the user.
+ * - /friendships/{friendshipId}: Friendship relationships between users, accessible to either user.
+ *
+ * @key_security_decisions
+ * - Users can only read and write their own profile data and their associated posts and reveals.
+ * - Listing all users is disallowed for privacy reasons.
+ * - Friendship documents can be accessed by either user involved in the friendship.
+ * - Schema validation is relaxed to allow for rapid prototyping.  Only fields critical for authorization (user IDs) are validated.
+ *
+ * @denormalization_for_authorization Path-based ownership is used extensively to avoid `get()` calls in security rules.
+ *
+ * @structural_segregation User-specific data (profiles, posts, reveals) is stored under the /users/{userId} path to enforce ownership and simplify list operations.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Secure user profile data. Only the user can read and write their own profile.
+     * @path /users/{userId}
+     * @allow (get, create, update, delete) if the user is signed in and their UID matches the userId in the path.
+     * @deny (get, create, update, delete) if the user is not signed in or their UID does not match the userId in the path.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId} {
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if false; // Prevent listing all users for privacy.
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isSignedIn() && isOwner(userId) && resource.data.id == userId;
+      allow delete: if isSignedIn() && isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secure posts created by a specific user. Only the user can read, create, update, and delete their own posts.
+     * @path /users/{userId}/posts/{postId}
+     * @allow (get, list, create, update, delete) if the user is signed in and their UID matches the userId in the path.
+     * @deny (get, list, create, update, delete) if the user is not signed in or their UID does not match the userId in the path.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/posts/{postId} {
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isSignedIn() && isOwner(userId) && resource.data.userId == userId;
+      allow delete: if isSignedIn() && isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secure reveals for a specific post. Only the user can create reveals for their own posts.
+     * @path /users/{userId}/posts/{postId}/reveals/{revealId}
+     * @allow (get, list, create) if the user is signed in and their UID matches the userId in the path.
+     * @deny (get, list, create) if the user is not signed in or their UID does not match the userId in the path.
+     * @principle Enforces document ownership for create operations.
+     */
+    match /users/{userId}/posts/{postId}/reveals/{revealId} {
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Secure friendship relationships between users. Either user involved in the friendship can read and write the document.
+     * @path /friendships/{friendshipId}
+     * @allow (get, list, create, update, delete) if the user is signed in and either user1Id or user2Id matches the user's UID.
+     * @deny (get, list, create, update, delete) if the user is not signed in or neither user1Id nor user2Id matches the user's UID.
+     * @principle Allows access to friendship documents for users involved in the friendship.
+     */
+    match /friendships/{friendshipId} {
+      allow get: if isSignedIn() && (request.auth.uid == resource.data.user1Id || request.auth.uid == resource.data.user2Id);
+      allow list: if isSignedIn() && (request.auth.uid == resource.data.user1Id || request.auth.uid == resource.data.user2Id);
+      allow create: if isSignedIn() && (request.resource.data.user1Id == request.auth.uid || request.resource.data.user2Id == request.auth.uid);
+      allow update: if isSignedIn() && (request.auth.uid == resource.data.user1Id || request.auth.uid == resource.data.user2Id);
+      allow delete: if isSignedIn() && (request.auth.uid == resource.data.user1Id || request.auth.uid == resource.data.user2Id) && resource != null;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+    }
+  }
+}
