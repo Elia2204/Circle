@@ -3,6 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -15,6 +16,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
+import { useAuth, initiateEmailSignIn, initiateGoogleSignIn } from '@/firebase';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
@@ -22,6 +24,9 @@ const formSchema = z.object({
 });
 
 export function LoginForm() {
+  const auth = useAuth();
+  const router = useRouter();
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -31,11 +36,12 @@ export function LoginForm() {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-    // Here you would typically call a server action or API endpoint
-    // For now, we'll just log to the console
-    alert('Check console for form data. Redirecting to feed...');
-    window.location.href = '/feed';
+    initiateEmailSignIn(auth, values.email, values.password);
+    router.push('/feed');
+  }
+
+  function onGoogleSignIn() {
+    initiateGoogleSignIn(auth);
   }
 
   return (
@@ -83,7 +89,7 @@ export function LoginForm() {
           </span>
         </div>
       </div>
-      <Button variant="outline" type="button">
+      <Button variant="outline" type="button" onClick={onGoogleSignIn}>
         <svg role="img" viewBox="0 0 24 24" className="mr-2 h-4 w-4">
           <path
             fill="currentColor"

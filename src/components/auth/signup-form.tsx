@@ -3,6 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -15,6 +16,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
+import { useAuth, initiateEmailSignUp, initiateGoogleSignIn } from '@/firebase';
 
 const formSchema = z
   .object({
@@ -28,6 +30,9 @@ const formSchema = z
   });
 
 export function SignupForm() {
+  const auth = useAuth();
+  const router = useRouter();
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -38,9 +43,12 @@ export function SignupForm() {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-    alert('Check console for form data. Redirecting to feed...');
-    window.location.href = '/feed';
+    initiateEmailSignUp(auth, values.email, values.password);
+    router.push('/feed');
+  }
+
+  function onGoogleSignIn() {
+    initiateGoogleSignIn(auth);
   }
 
   return (
@@ -101,7 +109,7 @@ export function SignupForm() {
           </span>
         </div>
       </div>
-      <Button variant="outline" type="button">
+      <Button variant="outline" type="button" onClick={onGoogleSignIn}>
         <svg role="img" viewBox="0 0 24 24" className="mr-2 h-4 w-4">
           <path
             fill="currentColor"

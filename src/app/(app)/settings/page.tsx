@@ -1,10 +1,22 @@
+'use client';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { ChevronRight } from 'lucide-react';
+import { useAuth } from '@/firebase';
+import { useRouter } from 'next/navigation';
+
 
 export default function SettingsPage() {
+  const auth = useAuth();
+  const router = useRouter();
+
+  const handleLogout = () => {
+    auth.signOut();
+    router.push('/login');
+  };
+
   return (
     <div className="container mx-auto max-w-3xl px-4 py-8">
       <Card>
@@ -43,7 +55,7 @@ export default function SettingsPage() {
               <span className="text-muted-foreground">1.0.0</span>
             </div>
           </div>
-          <Button variant="destructive" className="w-full">
+          <Button variant="destructive" className="w-full" onClick={handleLogout}>
             Log Out
           </Button>
         </CardContent>
