@@ -1,6 +1,5 @@
 'use client';
 
-import type { Moment, User } from '@/lib/placeholder-data';
 import { useState } from 'react';
 import Image from 'next/image';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
@@ -9,6 +8,22 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from './ui/button';
 import { Heart, MessageCircle, Send } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+// Define types based on expected Firestore data
+type User = {
+  id: string;
+  name: string;
+  username: string;
+  avatarId?: string;
+};
+
+type Moment = {
+  id: string;
+  userId: string;
+  contentUrl: string; // The primary image for the moment
+  content?: string; // The caption
+  createdAt: any;
+};
 
 type MomentCardProps = {
   moment: Moment & { user: User };
@@ -19,15 +34,14 @@ export function MomentCard({ moment }: MomentCardProps) {
   const [isRevealing, setIsRevealing] = useState(false);
   const [sliderValue, setSliderValue] = useState(0);
 
-  const userAvatar = PlaceHolderImages.find((img) => img.id === moment.user.avatarId);
-  const momentImage = PlaceHolderImages.find((img) => img.id === moment.imageId);
+  const userAvatar = PlaceHolderImages.find((img) => img.id === moment.user.avatarId) || PlaceHolderImages.find(p => p.id === 'avatar-1');
+  const momentImage = { imageUrl: moment.contentUrl, imageHint: 'user moment' }; // Direct URL from Firestore
   const coverImage = PlaceHolderImages.find((img) => img.id === 'moment-cover');
 
   const handleSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(e.target.value, 10);
     setSliderValue(value);
     if (value >= 95 && !isRevealed) {
-      // Set to 100 to complete the slide
       setSliderValue(100);
       setIsRevealing(true);
       setTimeout(() => {
@@ -39,7 +53,6 @@ export function MomentCard({ moment }: MomentCardProps) {
   
   const handleSliderRelease = () => {
     if (sliderValue < 95) {
-      // Snap back to 0 if not revealed
       setSliderValue(0);
     }
   };
@@ -68,7 +81,7 @@ export function MomentCard({ moment }: MomentCardProps) {
              {momentImage && (
               <Image
                 src={momentImage.imageUrl}
-                alt={moment.content}
+                alt={moment.content || 'User moment'}
                 fill
                 className="object-cover"
                 data-ai-hint={momentImage.imageHint}
@@ -93,7 +106,7 @@ export function MomentCard({ moment }: MomentCardProps) {
             {momentImage && (
               <Image
                 src={momentImage.imageUrl}
-                alt={moment.content}
+                alt={moment.content || 'User moment'}
                 fill
                 className="object-cover transition-opacity duration-500"
                 style={{ opacity: isRevealing ? 1 : 0 }}

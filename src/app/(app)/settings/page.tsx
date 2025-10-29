@@ -46,6 +46,16 @@ export default function SettingsPage() {
               <Switch id="privacy" />
             </div>
           </div>
+
+          <div className="space-y-4">
+             <h3 className="font-medium">Theme</h3>
+             <div className="flex justify-around rounded-lg border p-3">
+                <Button variant="default" className="w-24 bg-[#545B64] hover:bg-[#43484F]">Titanium</Button>
+                <Button variant="outline" className="w-24">Graphite</Button>
+                <Button variant="outline" className="w-24">Midnight</Button>
+            </div>
+          </div>
+
            <div className="space-y-4">
             <h3 className="font-medium">About</h3>
             <div className="flex items-center justify-between rounded-lg border p-3">

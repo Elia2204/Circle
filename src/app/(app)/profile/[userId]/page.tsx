@@ -1,16 +1,25 @@
 'use client';
 
 import { useDoc, useFirestore, useMemoFirebase, useUser } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { collection, doc, query, where } from 'firebase/firestore';
 import { useParams } from 'next/navigation';
 import Image from 'next/image';
-import { users } from '@/lib/placeholder-data';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Settings, UserPlus, MessageCircle } from 'lucide-react';
 import Link from 'next/link';
+
+// Mock User type for structure, will be replaced by Firestore data
+type User = {
+  id: string;
+  name: string;
+  username: string;
+  avatarId?: string;
+  bio?: string;
+  followers?: string[];
+  following?: string[];
+};
 
 export default function UserProfilePage() {
   const { userId } = useParams();
@@ -24,18 +33,16 @@ export default function UserProfilePage() {
     [firestore, userId]
   );
   
-  const { data: user, isLoading } = useDoc(userDocRef);
+  const { data: user, isLoading } = useDoc<User>(userDocRef);
 
-  // Fallback to placeholder data for display purposes
-  const displayUser = user || users.find(u => u.id === 'user-1');
-  const avatarPlaceholder = PlaceHolderImages.find(p => p.id === displayUser?.avatarId);
+  const avatarPlaceholder = PlaceHolderImages.find(p => p.id === user?.avatarId) || PlaceHolderImages.find(p => p.id === 'avatar-1');
 
 
   if (isLoading) {
     return <div className="flex min-h-screen items-center justify-center">Loading profile...</div>;
   }
   
-  if (!displayUser) {
+  if (!user) {
     return <div className="flex min-h-screen items-center justify-center">User not found.</div>;
   }
 
@@ -46,9 +53,9 @@ export default function UserProfilePage() {
         <div className="relative">
           <Avatar className="h-32 w-32 border-4 border-background">
             {avatarPlaceholder && (
-               <AvatarImage src={avatarPlaceholder.imageUrl} alt={(displayUser as any).name} data-ai-hint={avatarPlaceholder.imageHint} />
+               <AvatarImage src={avatarPlaceholder.imageUrl} alt={user.name} data-ai-hint={avatarPlaceholder.imageHint} />
             )}
-            <AvatarFallback className="text-4xl">{(displayUser as any).name.charAt(0)}</AvatarFallback>
+            <AvatarFallback className="text-4xl">{user.name.charAt(0)}</AvatarFallback>
           </Avatar>
            {isCurrentUserProfile && (
             <Link href="/settings" className="absolute bottom-1 right-1">
@@ -60,9 +67,9 @@ export default function UserProfilePage() {
         </div>
 
         <div className="text-center">
-          <h1 className="text-2xl font-bold">{(displayUser as any).name}</h1>
-          <p className="text-muted-foreground">@{displayUser.username}</p>
-          <p className="mt-2 max-w-md text-sm">{(displayUser as any).bio}</p>
+          <h1 className="text-2xl font-bold">{user.name}</h1>
+          <p className="text-muted-foreground">@{user.username}</p>
+          <p className="mt-2 max-w-md text-sm">{user.bio}</p>
         </div>
 
         {!isCurrentUserProfile && (
@@ -72,33 +79,20 @@ export default function UserProfilePage() {
             </div>
         )}
 
-        <div className="grid grid-cols-3 gap-4 text-center">
+        <div className="grid grid-cols-3 gap-4 text-center w-full max-w-sm">
           <div>
-            <p className="text-2xl font-bold">12</p>
+            <p className="text-2xl font-bold">0</p>
             <p className="text-sm text-muted-foreground">Moments</p>
           </div>
           <div>
-            <p className="text-2xl font-bold">156</p>
-            <p className="text-sm text-muted-foreground">Revealed</p>
+            <p className="text-2xl font-bold">{user.followers?.length || 0}</p>
+            <p className="text-sm text-muted-foreground">Followers</p>
           </div>
           <div>
-            <p className="text-2xl font-bold">42</p>
-            <p className="text-sm text-muted-foreground">Friends</p>
+            <p className="text-2xl font-bold">{user.following?.length || 0}</p>
+            <p className="text-sm text-muted-foreground">Following</p>
           </div>
         </div>
-
-         {isCurrentUserProfile && (
-            <Card className="w-full">
-                <CardHeader>
-                    <CardTitle>Theme</CardTitle>
-                </CardHeader>
-                <CardContent className="flex justify-around">
-                    <Button variant="default" className="w-24 bg-[#545B64] hover:bg-[#43484F]">Titanium</Button>
-                    <Button variant="outline" className="w-24">Graphite</Button>
-                    <Button variant="outline" className="w-24">Midnight</Button>
-                </CardContent>
-            </Card>
-         )}
       </div>
     </div>
   );
