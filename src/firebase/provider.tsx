@@ -3,7 +3,7 @@
 import React, { DependencyList, createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
 import { FirebaseApp } from 'firebase/app';
 import { Firestore } from 'firebase/firestore';
-import { Auth, User, onAuthStateChanged } from 'firebase/auth';
+import { Auth, User, onAuthStateChanged, getRedirectResult, GoogleAuthProvider, linkWithCredential, AuthErrorCodes, signInWithCredential } from 'firebase/auth';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener'
 import { useRouter } from 'next/navigation';
 
@@ -75,12 +75,63 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       return;
     }
 
+    // Handle Google Sign In redirect result
+    getRedirectResult(auth)
+      .then((result) => {
+        if (result) {
+          // User has successfully signed in with Google.
+          // No further action is needed here as onAuthStateChanged will handle the user state.
+        }
+      })
+      .catch((error) => {
+        // Handle account linking if the user already exists with a different credential
+        if (error.code === AuthErrorCodes.ACCOUNT_EXISTS) {
+          const pendingCred = GoogleAuthProvider.credentialFromError(error);
+          const email = error.customData.email;
+          if (email && pendingCred) {
+             // Here you would typically ask the user for their password for the existing account
+             // For simplicity in this non-interactive flow, we assume we can link directly
+             // In a real app, you would get the password and call:
+             // signInWithEmailAndPassword(auth, email, password).then(userCredential => {
+             //   linkWithCredential(userCredential.user, pendingCred);
+             // });
+             // Since we can't ask for a password, we'll just log this situation.
+             // The user will need to sign in with their original method first.
+             console.warn(`User with email ${email} already exists. To link accounts, sign in with your original method first.`);
+          }
+        } else {
+          console.error("FirebaseProvider: getRedirectResult error:", error);
+        }
+      });
+
+
     setUserAuthState({ user: null, isUserLoading: true, userError: null }); // Reset on auth instance change
 
     const unsubscribe = onAuthStateChanged(
       auth,
       (firebaseUser) => { // Auth state determined
-        setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
+        if (firebaseUser && auth.currentUser) {
+            // After a redirect, we might have a pending credential from the error handler
+            const pendingCredString = sessionStorage.getItem('pending-cred');
+            if (pendingCredString) {
+                sessionStorage.removeItem('pending-cred');
+                const pendingCred = JSON.parse(pendingCredString);
+                const credential = GoogleAuthProvider.credential(pendingCred.idToken, pendingCred.accessToken);
+                linkWithCredential(auth.currentUser, credential)
+                    .then(() => {
+                        console.log('Successfully linked accounts');
+                        setUserAuthState({ user: auth.currentUser, isUserLoading: false, userError: null });
+                    })
+                    .catch((linkError) => {
+                        console.error('Error linking accounts:', linkError);
+                        setUserAuthState({ user: auth.currentUser, isUserLoading: false, userError: linkError });
+                    });
+            } else {
+                 setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
+            }
+        } else {
+            setUserAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
+        }
       },
       (error) => { // Auth listener error
         console.error("FirebaseProvider: onAuthStateChanged error:", error);
