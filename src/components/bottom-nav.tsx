@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 const navItems = [
   { href: '/feed', icon: Home, label: 'Feed' },
   { href: '/chat', icon: MessageCircle, label: 'Chat' },
-  { href: '#', icon: PlusSquare, label: 'Create' },
+  { href: '/create', icon: PlusSquare, label: 'Create' },
   { href: '/profile', icon: User, label: 'Profile' },
 ];
 
