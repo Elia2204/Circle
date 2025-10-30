@@ -1,7 +1,7 @@
 'use client';
 import { MomentCard } from '@/components/moment-card';
 import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { collection, query, orderBy, doc } from 'firebase/firestore';
 
 // Define types for better type-safety
 type Post = {
@@ -27,34 +27,36 @@ export default function FeedPage() {
   const firestore = useFirestore();
   const { user: currentUser } = useUser();
 
-  // A real-world query would be more complex, probably filtering by friends/followers
-  // For now, we fetch all posts from all users for demonstration
+  // Fetch posts only for the current user. This aligns with the security rules.
+  // In a real app, this would be a more complex query fetching posts from followed users.
   const postsQuery = useMemoFirebase(
-    () => (firestore ? query(collection(firestore, 'posts'), orderBy('createdAt', 'desc')) : null),
-    [firestore]
+    () =>
+      firestore && currentUser
+        ? query(collection(firestore, 'users', currentUser.uid, 'posts'), orderBy('createdAt', 'desc'))
+        : null,
+    [firestore, currentUser]
   );
   
   const { data: posts, isLoading: postsLoading } = useCollection<Post>(postsQuery);
 
-  const usersQuery = useMemoFirebase(
-    () => (firestore ? collection(firestore, 'users') : null),
-    [firestore]
+  const { data: currentUserDoc, isLoading: userLoading } = useDoc<User>(
+    useMemoFirebase(() => (firestore && currentUser ? doc(firestore, 'users', currentUser.uid) : null), [
+      firestore,
+      currentUser,
+    ])
   );
-  const { data: users, isLoading: usersLoading } = useCollection<User>(usersQuery);
 
-  if (postsLoading || usersLoading) {
+  if (postsLoading || userLoading) {
     return <div className="flex justify-center items-center h-screen">Loading moments...</div>;
   }
 
-  // A simple client-side join to attach user data to posts
-  // NOTE: This is not efficient for large datasets. In a real app, you'd use denormalization
-  // or more optimized queries.
+  // Since we are only fetching the current user's posts, we can use the current user's doc
+  // for all moments. This avoids having to query the entire users collection.
   const moments: MomentWithUser[] = posts?.map(post => {
-    const user = users?.find(u => u.id === post.userId);
     return {
       ...post,
       // Provide a fallback user object if not found
-      user: user || { id: 'unknown', name: 'Unknown User', username: 'unknown' }
+      user: currentUserDoc || { id: currentUser!.uid, name: 'Unknown User', username: 'unknown' }
     };
   }) || [];
 
@@ -63,7 +65,7 @@ export default function FeedPage() {
     <div className="container mx-auto max-w-lg px-4 py-8">
       <div className="flex flex-col items-center space-y-12">
         {moments.length === 0 && !postsLoading && (
-          <p className='text-muted-foreground'>No moments yet. Be the first to share!</p>
+          <p className='text-muted-foreground'>You haven't shared any moments yet. Tap "Create" to start!</p>
         )}
         {moments.map((moment) => (
           <MomentCard key={moment.id} moment={moment} />
