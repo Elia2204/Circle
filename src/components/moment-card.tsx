@@ -67,7 +67,7 @@ export function MomentCard({ moment }: MomentCardProps) {
     <Card className="w-full max-w-md overflow-hidden border-none bg-card shadow-xl transition-all duration-300 ease-out hover:scale-105 hover:-translate-y-2">
       <CardHeader className="flex flex-row items-center space-x-3 p-4">
         <Avatar>
-          <AvatarImage src={userAvatar?.imageUrl} alt={moment.user.name} data-ai-hint={userAvatar?.imageHint} />
+          {userAvatar && <AvatarImage src={userAvatar.imageUrl} alt={moment.user.name} data-ai-hint={userAvatar.imageHint} />}
           <AvatarFallback>{moment.user.name.charAt(0)}</AvatarFallback>
         </Avatar>
         <div>
@@ -85,6 +85,7 @@ export function MomentCard({ moment }: MomentCardProps) {
                 fill
                 className="object-cover"
                 data-ai-hint={momentImage.imageHint}
+                unoptimized
               />
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
@@ -111,6 +112,7 @@ export function MomentCard({ moment }: MomentCardProps) {
                 className="object-cover transition-opacity duration-500"
                 style={{ opacity: isRevealing ? 1 : 0 }}
                 data-ai-hint={momentImage.imageHint}
+                unoptimized
               />
             )}
             <div className={`absolute inset-0 bg-gradient-to-t from-black/80 to-transparent transition-all duration-500 ${isRevealing ? 'opacity-100' : 'opacity-0'}`} />
