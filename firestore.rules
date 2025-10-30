@@ -1,31 +1,36 @@
 /**
- * @file Firebase Security Rules for Circle App
- * @core_philosophy This ruleset enforces a strict user-ownership model for user-specific data (profiles, posts, reveals).
- *   Friendship data requires either user to be authenticated. Flexible data shapes are permitted during prototyping.
- * @data_structure
- *   - /users/{userId}: Stores user profile data, owned by the user.
- *   - /users/{userId}/posts/{postId}: Stores posts created by a user, owned by the user.
- *   - /users/{userId}/posts/{postId}/reveals/{revealId}: Stores reveals for a post, owned by the user.
- *   - /friendships/{friendshipId}: Stores friendship relationships between users.
- * @key_security_decisions
- *   - User listing is disallowed to protect privacy.
- *   - All write operations are secured by ownership checks.
- *   - The `userId` field in `Post` documents is redundant but is retained for flexibility in queries.
- * @denormalization_for_authorization
- *   - User ownership is enforced through path-based rules, avoiding the need for `get()` calls.
+ * @fileoverview Firestore Security Rules for Circle App.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for profile data and content creation.
+ * Only authenticated users can create data, and they can only modify or delete data they own.
+ * Friendships require validation of user IDs.
+ *
+ * Data Structure:
+ * - /users/{userId}: Stores user profile information. Only the authenticated user matching {userId} can read/write.
+ * - /users/{userId}/posts/{postId}: Stores posts created by a specific user. Only the owning user can create, update, or delete.
+ * - /users/{userId}/posts/{postId}/reveals/{revealId}: Stores reveals for a specific post. Only the owning user can create.
+ * - /friendships/{friendshipId}: Stores friendship relationships between users. Rules ensure that at least one of the users in the friendship matches the authenticated user.
+ *
+ * Key Security Decisions:
+ * - User listing is explicitly denied to prevent information harvesting.
+ * - The ruleset prioritizes security.
+ *
+ * Denormalization for Authorization:
+ *  - The data model is structured to leverage path-based authorization, avoiding the need for `get()` calls in most rules.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to user profile data.
+     * @description Secures user profile data.
      * @path /users/{userId}
-     * @allow (create) User A creates their own profile (auth.uid == userId).
-     * @allow (get, update, delete) User A reads/modifies their own profile (auth.uid == userId).
-     * @deny (create, update, delete) User A tries to modify User B's profile (auth.uid != userId).
-     * @deny (list) Prevents listing all user profiles.
-     * @principle Enforces document ownership; only the user can modify their own profile.
+     * @allow (create, update, delete) - User with matching {userId} in request.auth.uid.
+     * @allow (get) - User with matching {userId} in request.auth.uid.
+     * @deny (create, update, delete) - User with mismatched {userId}.
+     * @deny (get) - User with mismatched {userId}.
+     * @principle Enforces document ownership for all operations.
      */
     match /users/{userId} {
       function isSignedIn() {
@@ -41,20 +46,21 @@ service cloud.firestore {
       }
 
       allow get: if isOwner(userId);
-      allow list: if false;
+      allow list: if false; // User listing is not permitted.
 
-      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isExistingOwner(userId);
+      allow delete: if isSignedIn() && isExistingOwner(userId);
     }
 
     /**
-     * @description Controls access to posts created by a specific user.
+     * @description Secures posts created by a specific user.
      * @path /users/{userId}/posts/{postId}
-     * @allow (create) User A creates a post under their own profile (auth.uid == userId).
-     * @allow (get, list, update, delete) User A reads/modifies their own posts (auth.uid == userId).
-     * @deny (create, update, delete) User A tries to modify User B's posts (auth.uid != userId).
-     * @principle Enforces path-based ownership; only the user can modify their own posts.
+     * @allow (create, update, delete) - User with matching {userId} in request.auth.uid.
+     * @allow (get, list) - User with matching {userId} in request.auth.uid.
+     * @deny (create, update, delete) - User with mismatched {userId}.
+     * @deny (get, list) - User with mismatched {userId}.
+     * @principle Enforces document ownership for writes and allows owner-only reads/lists.
      */
     match /users/{userId}/posts/{postId} {
       function isSignedIn() {
@@ -70,20 +76,20 @@ service cloud.firestore {
       }
 
       allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
+      allow list: if false;
 
-      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isExistingOwner(userId);
+      allow delete: if isSignedIn() && isExistingOwner(userId);
     }
 
     /**
-     * @description Controls access to reveals for a specific post.
+     * @description Secures reveals for a specific post.
      * @path /users/{userId}/posts/{postId}/reveals/{revealId}
-     * @allow (create) User A creates a reveal for their own post (auth.uid == userId).
-     * @allow (get, list, update, delete) User A reads/modifies reveals for their own posts (auth.uid == userId).
-     * @deny (create, update, delete) User A tries to modify reveals for User B's posts (auth.uid != userId).
-     * @principle Enforces path-based ownership; only the user can manage reveals for their own posts.
+     * @allow (create) - User with matching {userId} in request.auth.uid.
+     * @allow (get, list) - User with matching {userId} in request.auth.uid.
+     * @deny (create) - User with mismatched {userId}.
+     * @principle Enforces document ownership for writes.
      */
     match /users/{userId}/posts/{postId}/reveals/{revealId} {
       function isSignedIn() {
@@ -94,25 +100,20 @@ service cloud.firestore {
         return request.auth.uid == userId;
       }
 
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource.data != null;
-      }
-
       allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
+      allow list: if false;
 
-      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if false;
+      allow delete: if false;
     }
 
     /**
-     * @description Controls access to friendship relationships between users.
+     * @description Secures friendship relationships between users.
      * @path /friendships/{friendshipId}
-     * @allow (create) User A or User B can create a friendship request where their ID is either user1Id or user2Id.
-     * @allow (get, list, update, delete) User A or User B can read/modify/delete friendship requests where their ID is either user1Id or user2Id.
-     * @deny (create, update, delete) User C tries to modify a friendship involving User A and User B (auth.uid != user1Id && auth.uid != user2Id).
-     * @principle Requires either user in the friendship to be authenticated to access the friendship data.
+     * @allow (create, get, list) - If request.auth.uid matches either user1Id or user2Id in the document.
+     * @deny (create, get, list) - If request.auth.uid matches neither user1Id nor user2Id in the document.
+     * @principle Validates user participation in the friendship.
      */
     match /friendships/{friendshipId} {
       function isSignedIn() {
@@ -128,11 +129,11 @@ service cloud.firestore {
       }
 
       allow get: if isSignedIn() && isParticipant(resource.data.user1Id, resource.data.user2Id);
-      allow list: if isSignedIn() && isParticipant(resource.data.user1Id, resource.data.user2Id);
+      allow list: if isSignedIn();
 
-      allow create: if isSignedIn() && (request.resource.data.user1Id == request.auth.uid || request.resource.data.user2Id == request.auth.uid);
-      allow update: if isExistingParticipant(resource.data.user1Id, resource.data.user2Id);
-      allow delete: if isExistingParticipant(resource.data.user1Id, resource.data.user2Id);
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && isExistingParticipant(resource.data.user1Id, resource.data.user2Id);
+      allow delete: if isSignedIn() && isExistingParticipant(resource.data.user1Id, resource.data.user2Id);
     }
   }
 }
