@@ -1,6 +1,6 @@
 'use client';
 import { MomentCard } from '@/components/moment-card';
-import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import { useCollection, useFirestore, useUser, useMemoFirebase, useDoc } from '@/firebase';
 import { collection, query, orderBy, doc } from 'firebase/firestore';
 
 // Define types for better type-safety
