@@ -2,7 +2,7 @@
 
 import React, { DependencyList, createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
 import { FirebaseApp } from 'firebase/app';
-import { Firestore } from 'firebase/firestore';
+import { Firestore, doc, setDoc, getDoc } from 'firebase/firestore';
 import { Auth, User, onAuthStateChanged, getRedirectResult, GoogleAuthProvider, linkWithCredential, AuthErrorCodes, signInWithCredential } from 'firebase/auth';
 import { FirebaseStorage } from 'firebase/storage';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener'
@@ -61,6 +61,34 @@ export interface UserHookResult { // Renamed from UserAuthHookResult for consist
 // React Context
 export const FirebaseContext = createContext<FirebaseContextState | undefined>(undefined);
 
+// Function to create user document if it doesn't exist
+const ensureUserDocument = async (firestore: Firestore, user: User) => {
+    const userDocRef = doc(firestore, 'users', user.uid);
+    const userDoc = await getDoc(userDocRef);
+
+    if (!userDoc.exists()) {
+        const email = user.email || '';
+        const name = user.displayName || email.split('@')[0];
+        const username = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+        try {
+            await setDoc(userDocRef, {
+                id: user.uid,
+                email: user.email,
+                name: name,
+                username: username,
+                bio: `Hi, I'm ${name}!`,
+                followers: [],
+                following: [],
+                avatarId: `avatar-${(Math.floor(Math.random() * 4) + 1)}`
+            }, { merge: true });
+        } catch (error) {
+            console.error("Error creating user document:", error);
+        }
+    }
+};
+
+
 /**
  * FirebaseProvider manages and provides Firebase services and user authentication state.
  */
@@ -80,8 +108,8 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
 
   // Effect to subscribe to Firebase auth state changes
   useEffect(() => {
-    if (!auth) { // If no Auth service instance, cannot determine user state
-      setUserAuthState({ user: null, isUserLoading: false, isRedirectResultLoading: false, userError: new Error("Auth service not provided.") });
+    if (!auth || !firestore) { // If no Auth service instance, cannot determine user state
+      setUserAuthState({ user: null, isUserLoading: false, isRedirectResultLoading: false, userError: new Error("Auth or Firestore service not provided.") });
       return;
     }
 
@@ -89,9 +117,11 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
     getRedirectResult(auth)
       .then((result) => {
         // This will be null if there's no redirect result
-        if (result) {
+        if (result && result.user) {
           // User has successfully signed in with Google.
           // The onAuthStateChanged listener will handle the user object update.
+          // We can also ensure the user document exists here.
+          ensureUserDocument(firestore, result.user);
         }
       })
       .catch((error) => {
@@ -117,6 +147,9 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
     const unsubscribe = onAuthStateChanged(
       auth,
       (firebaseUser) => { // Auth state determined
+        if (firebaseUser) {
+          ensureUserDocument(firestore, firebaseUser);
+        }
         setUserAuthState(prevState => ({ ...prevState, user: firebaseUser, isUserLoading: false }));
       },
       (error) => { // Auth listener error
@@ -126,7 +159,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
     );
 
     return () => unsubscribe(); // Cleanup
-  }, [auth]); // Depends on the auth instance
+  }, [auth, firestore]); // Depends on the auth instance
 
   // Memoize the context value
   const contextValue = useMemo((): FirebaseContextState => {

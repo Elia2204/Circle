@@ -8,6 +8,8 @@ import {
   signInWithRedirect,
   // Assume getAuth and app are initialized elsewhere
 } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
+import { getSdks } from '@/firebase';
 
 /** Initiate anonymous sign-in (non-blocking). */
 export function initiateAnonymousSignIn(authInstance: Auth): void {
@@ -18,8 +20,30 @@ export function initiateAnonymousSignIn(authInstance: Auth): void {
 
 /** Initiate email/password sign-up (non-blocking). */
 export function initiateEmailSignUp(authInstance: Auth, email: string, password: string): void {
+  const { firestore } = getSdks(authInstance.app);
   // CRITICAL: Call createUserWithEmailAndPassword directly. Do NOT use 'await createUserWithEmailAndPassword(...)'.
-  createUserWithEmailAndPassword(authInstance, email, password);
+  createUserWithEmailAndPassword(authInstance, email, password)
+    .then(userCredential => {
+        // User created, now create their document in Firestore.
+        const user = userCredential.user;
+        const userDocRef = doc(firestore, 'users', user.uid);
+        const name = user.displayName || email.split('@')[0];
+        const username = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+        setDoc(userDocRef, {
+            id: user.uid,
+            email: user.email,
+            name: name,
+            username: username,
+            bio: `Hi, I'm ${name}!`,
+            followers: [],
+            following: [],
+            avatarId: `avatar-${(Math.floor(Math.random() * 4) + 1)}`
+        }, { merge: true });
+    })
+    .catch(error => {
+        console.error("Error signing up and creating user document:", error);
+    });
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }
 
