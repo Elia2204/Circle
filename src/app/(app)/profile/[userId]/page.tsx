@@ -1,14 +1,18 @@
 'use client';
 
 import { useDoc, useFirestore, useMemoFirebase, useUser } from '@/firebase';
-import { collection, doc, query, where } from 'firebase/firestore';
+import { collection, doc, query, where, updateDoc } from 'firebase/firestore';
+import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Settings, UserPlus, MessageCircle } from 'lucide-react';
+import { Settings, UserPlus, MessageCircle, Edit } from 'lucide-react';
 import Link from 'next/link';
+import { useState } from 'react';
+import { ProfileImageCropper } from '@/components/profile-image-cropper';
+
 
 // Mock User type for structure, will be replaced by Firestore data
 type User = {
@@ -16,6 +20,7 @@ type User = {
   name: string;
   username: string;
   avatarId?: string;
+  avatarUrl?: string;
   bio?: string;
   followers?: string[];
   following?: string[];
@@ -28,6 +33,7 @@ export default function UserProfilePage() {
   const router = useRouter();
 
   const isCurrentUserProfile = currentUser?.uid === userId;
+  const [isCropperOpen, setIsCropperOpen] = useState(false);
 
   const userDocRef = useMemoFirebase(
     () => (userId ? doc(firestore, 'users', userId as string) : null),
@@ -37,6 +43,26 @@ export default function UserProfilePage() {
   const { data: user, isLoading } = useDoc<User>(userDocRef);
 
   const avatarPlaceholder = PlaceHolderImages.find(p => p.id === user?.avatarId) || PlaceHolderImages.find(p => p.id === 'avatar-1');
+  
+  const finalAvatarUrl = user?.avatarUrl || avatarPlaceholder?.imageUrl;
+
+  const handleAvatarUpdate = async (blob: Blob) => {
+    if (!currentUser || !firestore) return;
+    
+    const storage = getStorage();
+    const avatarRef = ref(storage, `avatars/${currentUser.uid}/profile.jpg`);
+    
+    try {
+      await uploadBytes(avatarRef, blob);
+      const downloadURL = await getDownloadURL(avatarRef);
+      const userRef = doc(firestore, 'users', currentUser.uid);
+      await updateDoc(userRef, { avatarUrl: downloadURL });
+      setIsCropperOpen(false);
+      // The useDoc hook will automatically reflect the change.
+    } catch (error) {
+        console.error("Error updating profile picture:", error);
+    }
+  };
 
 
   if (isLoading) {
@@ -49,52 +75,63 @@ export default function UserProfilePage() {
 
 
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-8">
-      <div className="flex flex-col items-center space-y-6">
-        <div className="relative">
-          <Avatar className="h-32 w-32 border-4 border-background">
-            {avatarPlaceholder && (
-               <AvatarImage src={avatarPlaceholder.imageUrl} alt={user.name} data-ai-hint={avatarPlaceholder.imageHint} />
-            )}
-            <AvatarFallback className="text-4xl">{user.name.charAt(0)}</AvatarFallback>
-          </Avatar>
-           {isCurrentUserProfile && (
-            <button onClick={() => router.push('/settings')} className="absolute bottom-1 right-1">
-                <div className="h-8 w-8 rounded-full bg-secondary flex items-center justify-center">
-                    <Settings className="h-4 w-4" />
-                </div>
-            </button>
-           )}
-        </div>
+    <>
+      <ProfileImageCropper
+        isOpen={isCropperOpen}
+        onClose={() => setIsCropperOpen(false)}
+        onSave={handleAvatarUpdate}
+      />
+      <div className="container mx-auto max-w-3xl px-4 py-8">
+        <div className="flex flex-col items-center space-y-6">
+          <div className="relative">
+            <Avatar className="h-32 w-32 border-4 border-background">
+              {finalAvatarUrl && (
+                 <AvatarImage src={finalAvatarUrl} alt={user.name} data-ai-hint={'person portrait'} />
+              )}
+              <AvatarFallback className="text-4xl">{user.name.charAt(0)}</AvatarFallback>
+            </Avatar>
+             {isCurrentUserProfile && (
+              <button 
+                onClick={() => setIsCropperOpen(true)} 
+                className="absolute bottom-1 right-1"
+                aria-label="Edit profile picture"
+              >
+                  <div className="h-8 w-8 rounded-full bg-secondary flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors">
+                      <Edit className="h-4 w-4" />
+                  </div>
+              </button>
+             )}
+          </div>
 
-        <div className="text-center">
-          <h1 className="text-2xl font-bold">{user.name}</h1>
-          <p className="text-muted-foreground">@{user.username}</p>
-          <p className="mt-2 max-w-md text-sm">{user.bio}</p>
-        </div>
+          <div className="text-center">
+            <h1 className="text-2xl font-bold">{user.name}</h1>
+            <p className="text-muted-foreground">@{user.username}</p>
+            <p className="mt-2 max-w-md text-sm">{user.bio}</p>
+          </div>
 
-        {!isCurrentUserProfile && (
-            <div className='flex space-x-2'>
-                <Button><UserPlus className="mr-2 h-4 w-4" /> Follow</Button>
-                <Button variant="secondary"><MessageCircle className="mr-2 h-4 w-4" /> Message</Button>
+          {!isCurrentUserProfile && (
+              <div className='flex space-x-2'>
+                  <Button><UserPlus className="mr-2 h-4 w-4" /> Follow</Button>
+                  <Button variant="secondary"><MessageCircle className="mr-2 h-4 w-4" /> Message</Button>
+              </div>
+          )}
+
+          <div className="grid grid-cols-3 gap-4 text-center w-full max-w-sm">
+            <div>
+              <p className="text-2xl font-bold">0</p>
+              <p className="text-sm text-muted-foreground">Moments</p>
             </div>
-        )}
-
-        <div className="grid grid-cols-3 gap-4 text-center w-full max-w-sm">
-          <div>
-            <p className="text-2xl font-bold">0</p>
-            <p className="text-sm text-muted-foreground">Moments</p>
-          </div>
-          <div>
-            <p className="text-2xl font-bold">{user.followers?.length || 0}</p>
-            <p className="text-sm text-muted-foreground">Followers</p>
-          </div>
-          <div>
-            <p className="text-2xl font-bold">{user.following?.length || 0}</p>
-            <p className="text-sm text-muted-foreground">Following</p>
+            <div>
+              <p className="text-2xl font-bold">{user.followers?.length || 0}</p>
+              <p className="text-sm text-muted-foreground">Followers</p>
+            </div>
+            <div>
+              <p className="text-2xl font-bold">{user.following?.length || 0}</p>
+              <p className="text-sm text-muted-foreground">Following</p>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

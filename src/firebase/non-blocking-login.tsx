@@ -38,7 +38,8 @@ export function initiateEmailSignUp(authInstance: Auth, email: string, password:
             bio: `Hi, I'm ${name}!`,
             followers: [],
             following: [],
-            avatarId: `avatar-${(Math.floor(Math.random() * 4) + 1)}`
+            avatarId: `avatar-${(Math.floor(Math.random() * 4) + 1)}`,
+            avatarUrl: user.photoURL || null,
         }, { merge: true });
     })
     .catch(error => {
