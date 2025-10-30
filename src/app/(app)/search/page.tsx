@@ -3,13 +3,14 @@
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCollection, useFirestore, useUser, useMemoFirebase, useDoc } from '@/firebase';
-import { collection, doc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
+import { collection, doc, writeBatch, arrayUnion, arrayRemove } from 'firebase/firestore';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Search as SearchIcon } from 'lucide-react';
 import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
 
 type UserType = {
   id: string;
@@ -25,6 +26,7 @@ export default function SearchPage() {
   const firestore = useFirestore();
   const { user: currentUser } = useUser();
   const router = useRouter();
+  const { toast } = useToast();
 
   const usersCollectionRef = useMemoFirebase(() => collection(firestore, 'users'), [firestore]);
 
@@ -46,29 +48,32 @@ export default function SearchPage() {
   }, [users, searchTerm, currentUser]);
   
   const handleFollow = async (targetUserId: string) => {
-    if (!currentUser) return;
+    if (!currentUser || !firestore) return;
 
+    const batch = writeBatch(firestore);
     const currentUserRef = doc(firestore, 'users', currentUser.uid);
     const targetUserRef = doc(firestore, 'users', targetUserId);
     
     const isCurrentlyFollowing = currentUserDoc?.following?.includes(targetUserId);
 
-    if (isCurrentlyFollowing) {
-      // Unfollow
-      await updateDoc(currentUserRef, {
-        following: arrayRemove(targetUserId)
-      });
-      await updateDoc(targetUserRef, {
-        followers: arrayRemove(currentUser.uid)
-      });
-    } else {
-      // Follow
-      await updateDoc(currentUserRef, {
-        following: arrayUnion(targetUserId)
-      });
-      await updateDoc(targetUserRef, {
-        followers: arrayUnion(currentUser.uid)
-      });
+    try {
+      if (isCurrentlyFollowing) {
+        // Unfollow logic
+        batch.update(currentUserRef, { following: arrayRemove(targetUserId) });
+        batch.update(targetUserRef, { followers: arrayRemove(currentUser.uid) });
+      } else {
+        // Follow logic
+        batch.update(currentUserRef, { following: arrayUnion(targetUserId) });
+        batch.update(targetUserRef, { followers: arrayUnion(currentUser.uid) });
+      }
+      await batch.commit();
+    } catch (error) {
+        console.error("Error following/unfollowing user:", error);
+        toast({
+            variant: "destructive",
+            title: "Something went wrong",
+            description: "Could not follow/unfollow user. Please try again."
+        });
     }
   };
 
