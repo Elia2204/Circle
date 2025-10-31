@@ -1,130 +1,41 @@
-/**
- * @file Firestore Security Rules for the Circle app.
- *
- * @core_philosophy This ruleset enforces a strict user-ownership model for user profiles and their associated posts and reveals.
- *   Friendships have shared access, where either user involved can read the friendship document.
- * @data_structure Data is organized hierarchically under /users/{userId}, with subcollections for posts and reveals. Friendships are stored in a top-level /friendships collection.
- * @key_security_decisions User listing is disabled. All write operations are protected by authorization checks. Relational integrity is enforced for user IDs.
- * @denormalization Authorization relies on path-based ownership, with user IDs embedded in document paths to avoid costly `get()` calls.
- */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * @description Enforces access control for user profile data.
-     * @path /users/{userId}
-     * @allow (get, update, delete) if the user is signed in and owns the profile.
-     * @allow (create) if the user is signed in and the created document ID matches their user ID.
-     * @deny (get, update, delete) if the user is not signed in or does not own the profile.
-     * @principle Enforces document ownership for writes.
-     */
+    // ----- USERS -----
     match /users/{userId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
+      // Authenticated users can view the list of all users and single profiles
+      allow get, list: if request.auth != null;
 
-      function isOwner(userId) {
-        return isSignedIn() && request.auth.uid == userId;
-      }
+      // Allow create only for the authenticated user creating their own document
+      allow create: if request.auth != null && request.auth.uid == userId;
 
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isSignedIn();
-      allow list: if false;
-
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
+      // Allow update/delete only for the owner of the document
+      allow update, delete: if request.auth != null && request.auth.uid == userId;
     }
 
-    /**
-     * @description Enforces access control for posts created by a specific user.
-     * @path /users/{userId}/posts/{postId}
-     * @allow (get, list, update, delete) if the user is signed in and owns the post.
-     * @allow (create) if the user is signed in and the created document's userId matches their user ID.
-     * @deny (get, list, update, delete) if the user is not signed in or does not own the post.
-     * @principle Enforces document ownership for writes and reads.
-     */
+    // ----- POSTS -----
     match /users/{userId}/posts/{postId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return isSignedIn() && request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isSignedIn() && isOwner(userId);
-      allow list: if isSignedIn() && isOwner(userId);
-
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == userId;
-      allow delete: if isExistingOwner(userId);
+      allow get, list, create, update, delete: if request.auth != null && request.auth.uid == userId;
     }
 
-    /**
-     * @description Enforces access control for reveals of a specific post by a user.
-     * @path /users/{userId}/posts/{postId}/reveals/{revealId}
-     * @allow (get, list, update, delete) if the user is signed in and owns the reveal.
-     * @allow (create) if the user is signed in and the created document's userId matches their user ID.
-     * @deny (get, list, update, delete) if the user is not signed in or does not own the reveal.
-     * @principle Enforces document ownership for writes and reads.
-     */
+    // ----- REVEALS -----
     match /users/{userId}/posts/{postId}/reveals/{revealId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return isSignedIn() && request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isSignedIn() && isOwner(userId);
-      allow list: if isSignedIn() && isOwner(userId);
-
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == userId;
-      allow delete: if isExistingOwner(userId);
+      allow get, list, create, update, delete: if request.auth != null && request.auth.uid == userId;
     }
 
-    /**
-     * @description Enforces access control for friendship relationships between users.
-     * @path /friendships/{friendshipId}
-     * @allow (get, list) if the user is signed in and is one of the users in the friendship.
-     * @allow (create, update, delete) if the user is signed in and is one of the users in the friendship.
-     * @deny (get, list, update, delete) if the user is not signed in or is not one of the users in the friendship.
-     * @principle Enforces shared access for friendship documents.
-     */
+    // ----- FRIENDSHIPS -----
     match /friendships/{friendshipId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isParticipant(user1Id, user2Id) {
-        return isSignedIn() && (request.auth.uid == user1Id || request.auth.uid == user2Id);
-      }
-
-      function isExistingParticipant(user1Id, user2Id) {
-        return isParticipant(user1Id, user2Id) && resource != null;
-      }
-
-      allow get: if isSignedIn() && isParticipant(resource.data.user1Id, resource.data.user2Id);
+      allow get: if request.auth != null && 
+        (resource.data.user1Id == request.auth.uid || resource.data.user2Id == request.auth.uid);
+      
       allow list: if false;
 
-      allow create: if isSignedIn() && isParticipant(request.resource.data.user1Id, request.resource.data.user2Id);
-      allow update: if isExistingParticipant(resource.data.user1Id, resource.data.user2Id);
-      allow delete: if isExistingParticipant(resource.data.user1Id, resource.data.user2Id);
+      allow create: if request.auth != null && 
+        (request.resource.data.user1Id == request.auth.uid || request.resource.data.user2Id == request.auth.uid);
+
+      allow update, delete: if request.auth != null && 
+        (resource.data.user1Id == request.auth.uid || resource.data.user2Id == request.auth.uid);
     }
   }
 }
