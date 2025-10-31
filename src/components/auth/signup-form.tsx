@@ -141,7 +141,7 @@ export function SignupForm() {
             fill='#34A853'
           ></path>
           <path
-            d='m17.4 9.1-4.6-2.6-2.6 4.6 4.5 26c1.8-1.1 2.5-3.3 2.7-5.6Z'
+            d='m17.4 9.1-4.6-2.6-2.6 4.6 4.5 2.6c1.8-1.1 2.5-3.3 2.7-5.6Z'
             fill='url(#c)'
           ></path>
           <path
@@ -161,8 +161,8 @@ export function SignupForm() {
               y2='22.5'
               gradientUnits='userSpaceOnUse'
             >
-              <stop stop-color='#1A73E8'></stop>
-              <stop offset='1' stop-color='#1967D2'></stop>
+              <stop stopColor='#1A73E8'></stop>
+              <stop offset='1' stopColor='#1967D2'></stop>
             </linearGradient>
             <linearGradient
               id='b'
@@ -172,8 +172,8 @@ export function SignupForm() {
               y2='21.1'
               gradientUnits='userSpaceOnUse'
             >
-              <stop stop-color='#FBCB00'></stop>
-              <stop offset='1' stop-color='#F8B500'></stop>f
+              <stop stopColor='#FBCB00'></stop>
+              <stop offset='1' stopColor='#F8B500'></stop>f
             </linearGradient>
             <linearGradient
               id='c'
@@ -183,8 +183,8 @@ export function SignupForm() {
               y2='13.7'
               gradientUnits='userSpaceOnUse'
             >
-              <stop stop-color='#34A853'></stop>
-              <stop offset='1' stop-color='#1E8E3E'></stop>
+              <stop stopColor='#34A853'></stop>
+              <stop offset='1' stopColor='#1E8E3E'></stop>
             </linearGradient>
             <linearGradient
               id='d'
@@ -194,8 +194,8 @@ export function SignupForm() {
               y2='17.3'
               gradientUnits='userSpaceOnUse'
             >
-              <stop stop-color='#EA4335'></stop>
-              <stop offset='1' stop-color='#C5221F'></stop>
+              <stop stopColor='#EA4335'></stop>
+              <stop offset='1' stopColor='#C5221F'></stop>
             </linearGradient>
           </defs>
         </svg>

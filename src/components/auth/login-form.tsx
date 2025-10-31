@@ -141,8 +141,8 @@ export function LoginForm() {
               y2='22.5'
               gradientUnits='userSpaceOnUse'
             >
-              <stop stop-color='#1A73E8'></stop>
-              <stop offset='1' stop-color='#1967D2'></stop>
+              <stop stopColor='#1A73E8'></stop>
+              <stop offset='1' stopColor='#1967D2'></stop>
             </linearGradient>
             <linearGradient
               id='b'
@@ -152,8 +152,8 @@ export function LoginForm() {
               y2='21.1'
               gradientUnits='userSpaceOnUse'
             >
-              <stop stop-color='#FBCB00'></stop>
-              <stop offset='1' stop-color='#F8B500'></stop>f
+              <stop stopColor='#FBCB00'></stop>
+              <stop offset='1' stopColor='#F8B500'></stop>f
             </linearGradient>
             <linearGradient
               id='c'
@@ -163,8 +163,8 @@ export function LoginForm() {
               y2='13.7'
               gradientUnits='userSpaceOnUse'
             >
-              <stop stop-color='#34A853'></stop>
-              <stop offset='1' stop-color='#1E8E3E'></stop>
+              <stop stopColor='#34A853'></stop>
+              <stop offset='1' stopColor='#1E8E3E'></stop>
             </linearGradient>
             <linearGradient
               id='d'
@@ -174,8 +174,8 @@ export function LoginForm() {
               y2='17.3'
               gradientUnits='userSpaceOnUse'
             >
-              <stop stop-color='#EA4335'></stop>
-              <stop offset='1' stop-color='#C5221F'></stop>
+              <stop stopColor='#EA4335'></stop>
+              <stop offset='1' stopColor='#C5221F'></stop>
             </linearGradient>
           </defs>
         </svg>
