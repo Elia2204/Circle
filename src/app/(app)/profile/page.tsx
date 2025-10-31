@@ -16,7 +16,7 @@ export default function ProfilePage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center">
-      <p>Loading your profile...</p>
+      <p>Caricamento del tuo profilo...</p>
     </div>
   );
 }

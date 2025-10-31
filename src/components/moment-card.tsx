@@ -81,7 +81,7 @@ export function MomentCard({ moment }: MomentCardProps) {
              {momentImage && (
               <Image
                 src={momentImage.imageUrl}
-                alt={moment.content || 'User moment'}
+                alt={moment.content || 'Momento utente'}
                 fill
                 className="object-cover"
                 data-ai-hint={momentImage.imageHint}
@@ -96,7 +96,7 @@ export function MomentCard({ moment }: MomentCardProps) {
             {coverImage && (
                <Image
                 src={coverImage.imageUrl}
-                alt="Hidden moment"
+                alt="Momento nascosto"
                 fill
                 className="object-cover transition-opacity duration-500"
                 style={{ opacity: isRevealing ? 0 : 1 }}
@@ -107,7 +107,7 @@ export function MomentCard({ moment }: MomentCardProps) {
             {momentImage && (
               <Image
                 src={momentImage.imageUrl}
-                alt={moment.content || 'User moment'}
+                alt={moment.content || 'Momento utente'}
                 fill
                 className="object-cover transition-opacity duration-500"
                 style={{ opacity: isRevealing ? 1 : 0 }}
@@ -137,7 +137,7 @@ export function MomentCard({ moment }: MomentCardProps) {
                         className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-accent-foreground pointer-events-none transition-opacity duration-200"
                         style={{ opacity: 1 - (sliderValue / 50) }}
                      >
-                        Slide to reveal
+                        Scorri per rivelare
                     </span>
                 </div>
             </div>

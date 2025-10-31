@@ -22,26 +22,26 @@ export default function SettingsPage() {
     <div className="container mx-auto max-w-3xl px-4 py-8">
       <Card>
         <CardHeader>
-          <CardTitle>Settings</CardTitle>
-          <CardDescription>Manage your account settings and preferences.</CardDescription>
+          <CardTitle>Impostazioni</CardTitle>
+          <CardDescription>Gestisci le impostazioni del tuo account e le preferenze.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="space-y-4">
-            <h3 className="font-medium">General</h3>
+            <h3 className="font-medium">Generali</h3>
             <div className="flex items-center justify-between rounded-lg border p-3">
               <Label htmlFor="notifications" className="flex flex-col space-y-1">
-                <span>Push Notifications</span>
+                <span>Notifiche Push</span>
                 <span className="font-normal leading-snug text-muted-foreground">
-                  Receive notifications about new messages and moments.
+                  Ricevi notifiche per nuovi messaggi e momenti.
                 </span>
               </Label>
               <Switch id="notifications" defaultChecked />
             </div>
             <div className="flex items-center justify-between rounded-lg border p-3">
               <Label htmlFor="privacy" className="flex flex-col space-y-1">
-                <span>Private Account</span>
+                <span>Account Privato</span>
                 <span className="font-normal leading-snug text-muted-foreground">
-                  Only your friends can see your moments.
+                  Solo i tuoi amici possono vedere i tuoi momenti.
                 </span>
               </Label>
               <Switch id="privacy" />
@@ -49,43 +49,43 @@ export default function SettingsPage() {
           </div>
 
           <div className="space-y-4">
-            <h3 className="font-medium">Theme</h3>
+            <h3 className="font-medium">Tema</h3>
             <div className="flex justify-around rounded-lg border p-3">
               <Button
                 variant={theme === 'titanium' ? 'default' : 'outline'}
                 className="w-24"
                 onClick={() => setTheme('titanium')}
               >
-                Titanium
+                Titanio
               </Button>
               <Button
                 variant={theme === 'graphite' ? 'default' : 'outline'}
                 className="w-24"
                 onClick={() => setTheme('graphite')}
               >
-                Graphite
+                Grafite
               </Button>
               <Button
                 variant={theme === 'midnight' ? 'default' : 'outline'}
                 className="w-24"
                 onClick={() => setTheme('midnight')}
               >
-                Midnight
+                Mezzanotte
               </Button>
             </div>
           </div>
 
           <div className="space-y-4">
-            <h3 className="font-medium">About</h3>
+            <h3 className="font-medium">Informazioni</h3>
             <div className="flex items-center justify-between rounded-lg border p-3">
               <Label>
-                <span>Version</span>
+                <span>Versione</span>
               </Label>
               <span className="text-muted-foreground">1.0.0</span>
             </div>
           </div>
           <Button variant="destructive" className="w-full" onClick={handleLogout}>
-            Log Out
+            Esci
           </Button>
         </CardContent>
       </Card>

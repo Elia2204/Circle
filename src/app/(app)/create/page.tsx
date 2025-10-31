@@ -42,8 +42,8 @@ export default function CreatePage() {
     if (!imageFile || !user) {
       toast({
         variant: 'destructive',
-        title: 'Missing information',
-        description: 'Please select an image and ensure you are logged in.',
+        title: 'Informazioni mancanti',
+        description: 'Seleziona un\'immagine e assicurati di aver effettuato l\'accesso.',
       });
       return;
     }
@@ -70,16 +70,16 @@ export default function CreatePage() {
       });
 
       toast({
-        title: 'Moment Created!',
-        description: 'Your moment has been shared.',
+        title: 'Momento Creato!',
+        description: 'Il tuo momento è stato condiviso.',
       });
       router.push('/feed');
     } catch (error) {
-      console.error('Error creating moment:', error);
+      console.error('Errore durante la creazione del momento:', error);
       toast({
         variant: 'destructive',
-        title: 'Upload failed',
-        description: 'Could not create your moment. Please try again.',
+        title: 'Caricamento fallito',
+        description: 'Impossibile creare il tuo momento. Per favore, riprova.',
       });
     } finally {
       setIsUploading(false);
@@ -90,19 +90,19 @@ export default function CreatePage() {
     <div className="container mx-auto max-w-lg px-4 py-8">
       <Card>
         <CardHeader>
-          <CardTitle>Create a new Moment</CardTitle>
+          <CardTitle>Crea un nuovo Momento</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
-              <Label>Your Moment</Label>
+              <Label>Il tuo Momento</Label>
               <div className="aspect-square w-full rounded-md border-2 border-dashed border-muted-foreground flex items-center justify-center bg-muted/20 relative">
                 {imagePreview ? (
-                  <img src={imagePreview} alt="Selected moment" className="h-full w-full object-cover rounded-md" />
+                  <img src={imagePreview} alt="Momento selezionato" className="h-full w-full object-cover rounded-md" />
                 ) : (
                   <div className="text-center text-muted-foreground">
                     <Camera className="mx-auto h-12 w-12" />
-                    <p className="mt-2">Click to upload an image</p>
+                    <p className="mt-2">Clicca per caricare un'immagine</p>
                   </div>
                 )}
                 <Input
@@ -117,10 +117,10 @@ export default function CreatePage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="content">Caption</Label>
+              <Label htmlFor="content">Didascalia</Label>
               <Textarea
                 id="content"
-                placeholder="Add a caption to your moment..."
+                placeholder="Aggiungi una didascalia al tuo momento..."
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 rows={3}
@@ -132,10 +132,10 @@ export default function CreatePage() {
               {isUploading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Sharing...
+                  Condivisione...
                 </>
               ) : (
-                'Share Moment'
+                'Condividi Momento'
               )}
             </Button>
           </form>

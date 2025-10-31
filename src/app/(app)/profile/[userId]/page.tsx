@@ -60,17 +60,17 @@ export default function UserProfilePage() {
       setIsCropperOpen(false);
       // The useDoc hook will automatically reflect the change.
     } catch (error) {
-        console.error("Error updating profile picture:", error);
+        console.error("Errore durante l'aggiornamento dell'immagine del profilo:", error);
     }
   };
 
 
   if (isLoading) {
-    return <div className="flex min-h-screen items-center justify-center">Loading profile...</div>;
+    return <div className="flex min-h-screen items-center justify-center">Caricamento profilo...</div>;
   }
   
   if (!user) {
-    return <div className="flex min-h-screen items-center justify-center">User not found.</div>;
+    return <div className="flex min-h-screen items-center justify-center">Utente non trovato.</div>;
   }
 
 
@@ -94,7 +94,7 @@ export default function UserProfilePage() {
               <button 
                 onClick={() => setIsCropperOpen(true)} 
                 className="absolute bottom-1 right-1"
-                aria-label="Edit profile picture"
+                aria-label="Modifica immagine del profilo"
               >
                   <div className="h-8 w-8 rounded-full bg-secondary flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors">
                       <Edit className="h-4 w-4" />
@@ -111,23 +111,23 @@ export default function UserProfilePage() {
 
           {!isCurrentUserProfile && (
               <div className='flex space-x-2'>
-                  <Button><UserPlus className="mr-2 h-4 w-4" /> Follow</Button>
-                  <Button variant="secondary"><MessageCircle className="mr-2 h-4 w-4" /> Message</Button>
+                  <Button><UserPlus className="mr-2 h-4 w-4" /> Segui</Button>
+                  <Button variant="secondary"><MessageCircle className="mr-2 h-4 w-4" /> Messaggio</Button>
               </div>
           )}
 
           <div className="grid grid-cols-3 gap-4 text-center w-full max-w-sm">
             <div>
               <p className="text-2xl font-bold">0</p>
-              <p className="text-sm text-muted-foreground">Moments</p>
+              <p className="text-sm text-muted-foreground">Momenti</p>
             </div>
             <div>
               <p className="text-2xl font-bold">{user.followers?.length || 0}</p>
-              <p className="text-sm text-muted-foreground">Followers</p>
+              <p className="text-sm text-muted-foreground">Follower</p>
             </div>
             <div>
               <p className="text-2xl font-bold">{user.following?.length || 0}</p>
-              <p className="text-sm text-muted-foreground">Following</p>
+              <p className="text-sm text-muted-foreground">Seguiti</p>
             </div>
           </div>
         </div>

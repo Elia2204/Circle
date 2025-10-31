@@ -77,14 +77,14 @@ const ensureUserDocument = async (firestore: Firestore, user: User) => {
                 email: user.email,
                 name: name,
                 username: username,
-                bio: `Hi, I'm ${name}!`,
+                bio: `Ciao, sono ${name}!`,
                 followers: [],
                 following: [],
                 avatarId: `avatar-${(Math.floor(Math.random() * 4) + 1)}`,
                 avatarUrl: user.photoURL || null,
             }, { merge: true });
         } catch (error) {
-            console.error("Error creating user document:", error);
+            console.error("Errore nella creazione del documento utente:", error);
         }
     }
 };
@@ -110,7 +110,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
   // Effect to subscribe to Firebase auth state changes
   useEffect(() => {
     if (!auth || !firestore) { // If no Auth service instance, cannot determine user state
-      setUserAuthState({ user: null, isUserLoading: false, isRedirectResultLoading: false, userError: new Error("Auth or Firestore service not provided.") });
+      setUserAuthState({ user: null, isUserLoading: false, isRedirectResultLoading: false, userError: new Error("Servizio di autenticazione o Firestore non fornito.") });
       return;
     }
 
@@ -133,10 +133,10 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
           if (email && pendingCred) {
              // In a real app, you would prompt for the password.
              // For now, we'll log and let the user sign in with their original method.
-             console.warn(`User with email ${email} already exists. To link accounts, sign in with your original method first.`);
+             console.warn(`L'utente con email ${email} esiste già. Per collegare gli account, accedi prima con il tuo metodo originale.`);
           }
         } else {
-          console.error("FirebaseProvider: getRedirectResult error:", error);
+          console.error("FirebaseProvider: errore getRedirectResult:", error);
           setUserAuthState(prevState => ({ ...prevState, userError: error }));
         }
       }).finally(() => {
@@ -154,7 +154,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
         setUserAuthState(prevState => ({ ...prevState, user: firebaseUser, isUserLoading: false }));
       },
       (error) => { // Auth listener error
-        console.error("FirebaseProvider: onAuthStateChanged error:", error);
+        console.error("FirebaseProvider: errore onAuthStateChanged:", error);
         setUserAuthState({ user: null, isUserLoading: false, isRedirectResultLoading: false, userError: error });
       }
     );
@@ -191,11 +191,11 @@ export const useFirebase = (): FirebaseServicesAndUser => {
   const context = useContext(FirebaseContext);
 
   if (context === undefined) {
-    throw new Error('useFirebase must be used within a FirebaseProvider.');
+    throw new Error('useFirebase deve essere usato all\'interno di un FirebaseProvider.');
   }
 
   if (!context.areServicesAvailable || !context.firebaseApp || !context.firestore || !context.auth || !context.storage) {
-    throw new Error('Firebase core services not available. Check FirebaseProvider props.');
+    throw new Error('Servizi principali di Firebase non disponibili. Controlla le props di FirebaseProvider.');
   }
 
   return {
@@ -270,7 +270,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   if (isLoading || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p>Loading...</p>
+        <p>Caricamento...</p>
       </div>
     );
   }

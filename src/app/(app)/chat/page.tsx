@@ -14,10 +14,10 @@ import { cn } from '@/lib/utils';
 const demoOtherUser = { id: 'user-2', name: 'Ben Carter', avatarId: 'avatar-2' };
 const demoCurrentUser = { id: 'user-1' };
 const demoInitialMessages = [
-  { id: 'msg-1', userId: 'user-2', text: "Hey, how's it going?", timestamp: '10:30 AM' },
-  { id: 'msg-2', userId: 'user-1', text: 'Great! Just working on the new designs. You?', timestamp: '10:31 AM' },
-  { id: 'msg-3', userId: 'user-2', text: "Nice! I'm planning a hike this weekend. Wanna join?", timestamp: '10:31 AM' },
-  { id: 'msg-4', userId: 'user-1', text: "Sounds awesome! I'm in. Where are we going?", timestamp: '10:32 AM' },
+  { id: 'msg-1', userId: 'user-2', text: "Ehi, come va?", timestamp: '10:30' },
+  { id: 'msg-2', userId: 'user-1', text: 'Alla grande! Sto lavorando sui nuovi design. E tu?', timestamp: '10:31' },
+  { id: 'msg-3', userId: 'user-2', text: "Bene! Sto organizzando un'escursione per questo weekend. Ti va di unirti?", timestamp: '10:31' },
+  { id: 'msg-4', userId: 'user-1', text: "Sembra fantastico! Ci sto. Dove andiamo?", timestamp: '10:32' },
 ];
 
 
@@ -35,7 +35,7 @@ export default function ChatPage() {
       id: `msg-${Date.now()}`,
       userId: demoCurrentUser.id,
       text: newMessage,
-      timestamp: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+      timestamp: new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }),
     };
 
     setMessages([...messages, message]);
@@ -117,7 +117,7 @@ export default function ChatPage() {
           </Button>
           <Input
             type="text"
-            placeholder="Message..."
+            placeholder="Messaggio..."
             className="flex-1 rounded-full bg-muted px-4"
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}

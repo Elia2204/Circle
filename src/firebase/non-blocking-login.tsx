@@ -35,7 +35,7 @@ export function initiateEmailSignUp(authInstance: Auth, email: string, password:
             email: user.email,
             name: name,
             username: username,
-            bio: `Hi, I'm ${name}!`,
+            bio: `Ciao, sono ${name}!`,
             followers: [],
             following: [],
             avatarId: `avatar-${(Math.floor(Math.random() * 4) + 1)}`,
@@ -43,7 +43,7 @@ export function initiateEmailSignUp(authInstance: Auth, email: string, password:
         }, { merge: true });
     })
     .catch(error => {
-        console.error("Error signing up and creating user document:", error);
+        console.error("Errore durante la registrazione e la creazione del documento utente:", error);
     });
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }

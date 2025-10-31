@@ -68,11 +68,11 @@ export default function SearchPage() {
       }
       await batch.commit();
     } catch (error) {
-        console.error("Error following/unfollowing user:", error);
+        console.error("Errore nel seguire/smettere di seguire l'utente:", error);
         toast({
             variant: "destructive",
-            title: "Something went wrong",
-            description: "Could not follow/unfollow user. Please try again."
+            title: "Qualcosa è andato storto",
+            description: "Impossibile seguire/smettere di seguire l'utente. Riprova."
         });
     }
   };
@@ -109,14 +109,14 @@ export default function SearchPage() {
         <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
         <Input
           type="text"
-          placeholder="Search for users..."
+          placeholder="Cerca utenti..."
           className="w-full rounded-full bg-muted pl-10"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
       </div>
 
-      {isLoading && <p>Loading users...</p>}
+      {isLoading && <p>Caricamento utenti...</p>}
 
       <div className="flex flex-col space-y-4">
         {filteredUsers.map((user) => {
@@ -140,10 +140,10 @@ export default function SearchPage() {
                   onClick={() => handleFollow(user.id)}
                   disabled={!currentUserDoc} // Disable if current user data isn't loaded
                 >
-                  {isFollowing(user.id) ? 'Unfollow' : 'Follow'}
+                  {isFollowing(user.id) ? 'Non seguire' : 'Segui'}
                 </Button>
                 <Button size="sm" variant="secondary" onClick={() => handleMessage(user.id)}>
-                  Message
+                  Messaggio
                 </Button>
               </div>
             </div>

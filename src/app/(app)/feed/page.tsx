@@ -47,7 +47,7 @@ export default function FeedPage() {
   );
 
   if (postsLoading || userLoading) {
-    return <div className="flex justify-center items-center h-screen">Loading moments...</div>;
+    return <div className="flex justify-center items-center h-screen">Caricamento momenti...</div>;
   }
 
   // Since we are only fetching the current user's posts, we can use the current user's doc
@@ -56,7 +56,7 @@ export default function FeedPage() {
     return {
       ...post,
       // Provide a fallback user object if not found
-      user: currentUserDoc || { id: currentUser!.uid, name: 'Unknown User', username: 'unknown' }
+      user: currentUserDoc || { id: currentUser!.uid, name: 'Utente Sconosciuto', username: 'sconosciuto' }
     };
   }) || [];
 
@@ -65,7 +65,7 @@ export default function FeedPage() {
     <div className="container mx-auto max-w-lg px-4 py-8">
       <div className="flex flex-col items-center space-y-12">
         {moments.length === 0 && !postsLoading && (
-          <p className='text-muted-foreground'>You haven't shared any moments yet. Tap "Create" to start!</p>
+          <p className='text-muted-foreground'>Non hai ancora condiviso nessun momento. Tocca "Crea" per iniziare!</p>
         )}
         {moments.map((moment) => (
           <MomentCard key={moment.id} moment={moment} />

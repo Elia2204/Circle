@@ -23,7 +23,7 @@ export default function SignupPage() {
   if (isLoading || user) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p>Loading...</p>
+        <p>Caricamento...</p>
       </div>
     );
   }
@@ -33,10 +33,10 @@ export default function SignupPage() {
       <div className="flex flex-col items-center space-y-4 text-center">
         <Logo />
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          Create an account
+          Crea un account
         </h1>
         <p className="text-sm text-muted-foreground">
-          Enter your details below to create your account
+          Inserisci i tuoi dati qui sotto per creare il tuo account
         </p>
       </div>
       <SignupForm />
@@ -45,7 +45,7 @@ export default function SignupPage() {
           href="/login"
           className="underline underline-offset-4 hover:text-primary"
         >
-          Already have an account? Sign In
+          Hai già un account? Accedi
         </Link>
       </p>
     </AuthCard>

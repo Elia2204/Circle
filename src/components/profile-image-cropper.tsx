@@ -64,7 +64,7 @@ export function ProfileImageCropper({ isOpen, onClose, onSave }: ProfileImageCro
   const handleSaveCrop = () => {
     const image = imgRef.current;
     if (!image || !completedCrop) {
-      throw new Error('Crop details are not available');
+      throw new Error('I dettagli del ritaglio non sono disponibili');
     }
 
     const canvas = document.createElement('canvas');
@@ -75,7 +75,7 @@ export function ProfileImageCropper({ isOpen, onClose, onSave }: ProfileImageCro
     const ctx = canvas.getContext('2d');
 
     if (!ctx) {
-      throw new Error('No 2d context');
+      throw new Error('Nessun contesto 2d');
     }
 
     ctx.drawImage(
@@ -101,7 +101,7 @@ export function ProfileImageCropper({ isOpen, onClose, onSave }: ProfileImageCro
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Edit Profile Picture</DialogTitle>
+          <DialogTitle>Modifica immagine del profilo</DialogTitle>
         </DialogHeader>
         <div className="grid gap-4 py-4">
           <Input type="file" accept="image/*" onChange={handleFileChange} />
@@ -117,7 +117,7 @@ export function ProfileImageCropper({ isOpen, onClose, onSave }: ProfileImageCro
                 <img
                   ref={imgRef}
                   src={imgSrc}
-                  alt="Crop me"
+                  alt="Ritagliami"
                   style={{ maxHeight: '70vh' }}
                   onLoad={handleImageLoad}
                 />
@@ -126,8 +126,8 @@ export function ProfileImageCropper({ isOpen, onClose, onSave }: ProfileImageCro
           )}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={handleSaveCrop} disabled={!completedCrop}>Save</Button>
+          <Button variant="outline" onClick={onClose}>Annulla</Button>
+          <Button onClick={handleSaveCrop} disabled={!completedCrop}>Salva</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -23,7 +23,7 @@ export default function LoginPage() {
   if (isLoading || user) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p>Loading...</p>
+        <p>Caricamento...</p>
       </div>
     );
   }
@@ -33,10 +33,10 @@ export default function LoginPage() {
       <div className="flex flex-col items-center space-y-4 text-center">
         <Logo />
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          Welcome back
+          Bentornato
         </h1>
         <p className="text-sm text-muted-foreground">
-          Enter your email below to login to your account
+          Inserisci la tua email qui sotto per accedere al tuo account
         </p>
       </div>
       <LoginForm />
@@ -45,7 +45,7 @@ export default function LoginPage() {
           href="/signup"
           className="underline underline-offset-4 hover:text-primary"
         >
-          Don&apos;t have an account? Sign Up
+          Non hai un account? Registrati
         </Link>
       </p>
     </AuthCard>

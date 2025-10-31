@@ -8,10 +8,10 @@ import { useUser } from '@/firebase';
 
 const navItems = [
   { href: '/feed', icon: Home, label: 'Feed' },
-  { href: '/search', icon: Search, label: 'Search' },
-  { href: '/create', icon: PlusSquare, label: 'Create' },
+  { href: '/search', icon: Search, label: 'Cerca' },
+  { href: '/create', icon: PlusSquare, label: 'Crea' },
   { href: '/chat', icon: MessageCircle, label: 'Chat' },
-  { href: '/profile', icon: User, label: 'Profile', isProfile: true },
+  { href: '/profile', icon: User, label: 'Profilo', isProfile: true },
 ];
 
 export function BottomNav() {
