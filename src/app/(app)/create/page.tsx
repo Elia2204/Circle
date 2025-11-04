@@ -77,13 +77,34 @@ export default function CreatePage() {
         description: 'Il tuo momento è stato condiviso.',
       });
       router.push('/feed');
-    } catch (error) {
+    } catch (error: any) {
       console.error('Errore durante la creazione del momento:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Caricamento fallito',
-        description: 'Impossibile creare il tuo momento. Per favore, riprova.',
-      });
+       if (error.code === 'storage/unauthorized') {
+            toast({
+                variant: 'destructive',
+                title: 'Errore di Permesso (CORS)',
+                duration: 15000,
+                description: (
+                    <div>
+                        <p>Impossibile caricare l'immagine a causa di un problema di configurazione CORS di Firebase Storage. Per risolvere, esegui un comando nel Cloud Shell.</p>
+                        <a 
+                          href={`https://shell.cloud.google.com?cloudshell_git_repo=https://github.com/firebase/firebase-tools.git&cloudshell_tutorial=./docs/storage-cors-fix/tutorial.md`}
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="mt-2 inline-block text-blue-400 underline"
+                        >
+                          Apri Cloud Shell per risolvere
+                        </a>
+                    </div>
+                ),
+            });
+        } else {
+            toast({
+                variant: 'destructive',
+                title: 'Caricamento fallito',
+                description: 'Impossibile creare il tuo momento. Per favore, riprova.',
+            });
+        }
     } finally {
       setIsUploading(false);
     }
