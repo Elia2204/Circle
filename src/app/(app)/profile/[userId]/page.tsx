@@ -59,7 +59,7 @@ export default function UserProfilePage() {
   const isFollowing = currentUserDoc?.following?.includes(userId as string);
 
   const handleAvatarUpdate = async (blob: Blob) => {
-    if (!currentUser || !firestore) return;
+    if (!currentUser || !firestore || !storage) return;
     
     const avatarPath = `avatars/${currentUser.uid}/profile.jpg`;
     const avatarRef = ref(storage, avatarPath);
@@ -73,9 +73,18 @@ export default function UserProfilePage() {
         avatarStoragePath: avatarPath, // Save storage path for future reference
       });
       setIsCropperOpen(false);
+      toast({
+        title: 'Immagine del profilo aggiornata!',
+        description: 'La tua nuova immagine è ora visibile.',
+      });
       // The useDoc hook will automatically reflect the change.
     } catch (error) {
         console.error("Errore durante l'aggiornamento dell'immagine del profilo:", error);
+        toast({
+            variant: 'destructive',
+            title: 'Caricamento fallito',
+            description: "Impossibile aggiornare l'immagine del profilo. Controlla le regole di archiviazione (CORS) e riprova.",
+        });
     }
   };
   
