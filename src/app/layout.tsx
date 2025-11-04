@@ -30,7 +30,7 @@ export default function RootLayout({
           attribute="class"
           defaultTheme="graphite"
           themes={['light', 'dark', 'titanium', 'graphite', 'midnight']}
-          enableSystem
+          enableSystem={false}
           disableTransitionOnChange
         >
           <FirebaseClientProvider>
