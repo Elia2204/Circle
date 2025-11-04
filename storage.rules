@@ -8,13 +8,10 @@ service firebase.storage {
       return request.auth != null;
     }
 
-    // By default, deny all reads and writes.
-    // More specific rules below will grant access.
-    
-    // Rules for user profile pictures
+    // Rules for user profile pictures (publicly readable)
     match /avatars/{userId}/{allPaths=**} {
-      // Any authenticated user can view profile pictures.
-      allow read: if isSignedIn();
+      // Anyone can view profile pictures, which is useful for public profiles.
+      allow read: if true;
 
       // Only the owner can upload/update their own avatar.
       // The file must be an image and under 5MB.
