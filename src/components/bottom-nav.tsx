@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, MessageCircle, PlusSquare, Search, User } from 'lucide-react';
+import { Home, MessageCircle, PlusSquare, Search, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/firebase';
 
@@ -11,7 +11,7 @@ const navItems = [
   { href: '/search', icon: Search, label: 'Cerca' },
   { href: '/create', icon: PlusSquare, label: 'Crea' },
   { href: '/chat', icon: MessageCircle, label: 'Chat', isChat: true },
-  { href: '/profile', icon: User, label: 'Profilo', isProfile: true },
+  { href: '/settings', icon: Settings, label: 'Impostazioni', isSettings: true },
 ];
 
 export function BottomNav() {
@@ -25,9 +25,9 @@ export function BottomNav() {
           let href = item.href;
           let isActive = pathname === item.href;
 
-          if (item.isProfile) {
-            href = user ? `/profile/${user.uid}` : '/login';
-            isActive = pathname.startsWith('/profile');
+          if (item.isSettings) {
+            href = '/settings';
+            isActive = pathname.startsWith('/settings');
           } else if (item.isChat) {
             // Chat link doesn't go anywhere specific from the nav, but can show active state
              isActive = pathname.startsWith('/chat');
