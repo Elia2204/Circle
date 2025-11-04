@@ -1,11 +1,12 @@
 [
   {
     "origin": ["*"],
-    "method": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    "method": ["GET", "POST", "PUT", "DELETE", "HEAD"],
     "responseHeader": [
       "Content-Type",
       "Authorization",
-      "X-Goog-Resumable"
+      "X-Goog-Resumable",
+      "x-goog-meta-*"
     ],
     "maxAgeSeconds": 3600
   }

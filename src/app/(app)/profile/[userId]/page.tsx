@@ -80,22 +80,26 @@ export default function UserProfilePage() {
       // The useDoc hook will automatically reflect the change.
     } catch (error: any) {
         console.error("Errore durante l'aggiornamento dell'immagine del profilo:", error);
-        if (error.code === 'storage/unauthorized') {
+        if (error.code === 'storage/unauthorized' || error.code === 'storage/unknown') {
             toast({
                 variant: 'destructive',
                 title: 'Errore di Permesso (CORS)',
-                duration: 15000,
+                duration: 20000,
                 description: (
                     <div>
-                        <p>Impossibile caricare l'immagine a causa di un problema di configurazione CORS di Firebase Storage. Per risolvere, apri il link qui sotto e segui le istruzioni nel Cloud Shell.</p>
-                        <p className="mt-2 font-bold">Importante: Il tutorial ti chiederà il tuo "Storage Bucket URL". Puoi trovarlo nella console Firebase → Storage. Deve essere nel formato `gs://[IL-TUO-BUCKET-URL]`.</p>
+                        <p className='mb-2'>Impossibile caricare l'immagine a causa di un problema di configurazione CORS di Firebase Storage. Per risolvere, segui questi passaggi:</p>
+                        <ol className="list-decimal list-inside space-y-1 text-sm">
+                            <li>Apri la console Firebase → Storage e copia l'URL del bucket (es. `gs://nome-progetto.appspot.com`).</li>
+                            <li>Apri il link qui sotto per avviare una Cloud Shell con un tutorial.</li>
+                            <li>Quando richiesto, incolla l'URL esatto del tuo bucket.</li>
+                        </ol>
                         <a 
                           href={`https://shell.cloud.google.com?cloudshell_git_repo=https://github.com/firebase/firebase-tools.git&cloudshell_tutorial=./docs/storage-cors-fix/tutorial.md`}
                           target="_blank" 
                           rel="noopener noreferrer"
-                          className="mt-2 inline-block text-blue-400 underline"
+                          className="mt-3 inline-block text-blue-400 underline"
                         >
-                          Apri Cloud Shell per risolvere
+                          Apri Cloud Shell per risolvere il problema CORS
                         </a>
                     </div>
                 ),
