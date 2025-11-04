@@ -1,17 +1,18 @@
 'use client';
 
 import { useDoc, useFirestore, useMemoFirebase, useUser, useStorage } from '@/firebase';
-import { collection, doc, query, where, updateDoc } from 'firebase/firestore';
+import { collection, doc, query, where, updateDoc, writeBatch, arrayUnion, arrayRemove, getDocs, addDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Settings, UserPlus, MessageCircle, Edit } from 'lucide-react';
+import { Settings, UserPlus, MessageCircle, Edit, UserCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { ProfileImageCropper } from '@/components/profile-image-cropper';
+import { useToast } from '@/hooks/use-toast';
 
 
 // Mock User type for structure, will be replaced by Firestore data
@@ -32,6 +33,7 @@ export default function UserProfilePage() {
   const storage = useStorage();
   const { user: currentUser } = useUser();
   const router = useRouter();
+  const { toast } = useToast();
 
   const isCurrentUserProfile = currentUser?.uid === userId;
   const [isCropperOpen, setIsCropperOpen] = useState(false);
@@ -42,10 +44,19 @@ export default function UserProfilePage() {
   );
   
   const { data: user, isLoading } = useDoc<User>(userDocRef);
+  
+  const { data: currentUserDoc } = useDoc<User>(
+    useMemoFirebase(() => (currentUser ? doc(firestore, 'users', currentUser.uid) : null), [
+      firestore,
+      currentUser,
+    ])
+  );
 
   const avatarPlaceholder = PlaceHolderImages.find(p => p.id === user?.avatarId) || PlaceHolderImages.find(p => p.id === 'avatar-1');
   
   const finalAvatarUrl = user?.avatarUrl || avatarPlaceholder?.imageUrl;
+  
+  const isFollowing = currentUserDoc?.following?.includes(userId as string);
 
   const handleAvatarUpdate = async (blob: Blob) => {
     if (!currentUser || !firestore) return;
@@ -65,6 +76,77 @@ export default function UserProfilePage() {
       // The useDoc hook will automatically reflect the change.
     } catch (error) {
         console.error("Errore durante l'aggiornamento dell'immagine del profilo:", error);
+    }
+  };
+  
+  const handleFollow = async () => {
+    if (!currentUser || !firestore || !user) return;
+
+    const targetUserId = user.id;
+    const batch = writeBatch(firestore);
+    const currentUserRef = doc(firestore, 'users', currentUser.uid);
+    const targetUserRef = doc(firestore, 'users', targetUserId);
+
+    try {
+      if (isFollowing) {
+        // Unfollow logic
+        batch.update(currentUserRef, { following: arrayRemove(targetUserId) });
+        batch.update(targetUserRef, { followers: arrayRemove(currentUser.uid) });
+      } else {
+        // Follow logic
+        batch.update(currentUserRef, { following: arrayUnion(targetUserId) });
+        batch.update(targetUserRef, { followers: arrayUnion(currentUser.uid) });
+      }
+      await batch.commit();
+    } catch (error) {
+      console.error("Errore nel seguire/smettere di seguire l'utente:", error);
+      toast({
+        variant: 'destructive',
+        title: 'Qualcosa è andato storto',
+        description: "Impossibile seguire/smettere di seguire l'utente. Riprova.",
+      });
+    }
+  };
+
+  const handleMessage = async () => {
+    if (!currentUser || !firestore || !user) return;
+    const targetUserId = user.id;
+
+    // Check if a chat already exists
+    const chatsRef = collection(firestore, 'chats');
+    const q = query(
+      chatsRef,
+      where('participants', 'array-contains', currentUser.uid)
+    );
+
+    const querySnapshot = await getDocs(q);
+    let existingChatId: string | null = null;
+
+    querySnapshot.forEach((doc) => {
+      const chat = doc.data();
+      if (chat.participants.includes(targetUserId)) {
+        existingChatId = doc.id;
+      }
+    });
+
+    if (existingChatId) {
+      router.push(`/chat/${existingChatId}`);
+    } else {
+      // Create a new chat
+      try {
+        const newChatRef = await addDoc(chatsRef, {
+          participants: [currentUser.uid, targetUserId],
+          createdAt: new Date(),
+        });
+        router.push(`/chat/${newChatRef.id}`);
+      } catch (error) {
+        console.error("Errore nella creazione della chat:", error);
+        toast({
+          variant: 'destructive',
+          title: 'Errore',
+          description: 'Impossibile avviare una nuova chat.',
+        });
+      }
     }
   };
 
@@ -115,8 +197,11 @@ export default function UserProfilePage() {
 
           {!isCurrentUserProfile && (
               <div className='flex space-x-2'>
-                  <Button><UserPlus className="mr-2 h-4 w-4" /> Segui</Button>
-                  <Button variant="secondary"><MessageCircle className="mr-2 h-4 w-4" /> Messaggio</Button>
+                  <Button onClick={handleFollow} variant={isFollowing ? 'secondary' : 'default'} disabled={!currentUserDoc}>
+                    {isFollowing ? <UserCheck className="mr-2 h-4 w-4" /> : <UserPlus className="mr-2 h-4 w-4" />}
+                    {isFollowing ? 'Seguendo' : 'Segui'}
+                  </Button>
+                  <Button variant="secondary" onClick={handleMessage}><MessageCircle className="mr-2 h-4 w-4" /> Messaggio</Button>
               </div>
           )}
 
