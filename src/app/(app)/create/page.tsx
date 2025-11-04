@@ -86,7 +86,8 @@ export default function CreatePage() {
                 duration: 15000,
                 description: (
                     <div>
-                        <p>Impossibile caricare l'immagine a causa di un problema di configurazione CORS di Firebase Storage. Per risolvere, esegui un comando nel Cloud Shell.</p>
+                        <p>Impossibile caricare l'immagine a causa di un problema di configurazione CORS di Firebase Storage. Per risolvere, apri il link qui sotto e segui le istruzioni nel Cloud Shell.</p>
+                        <p className="mt-2 font-bold">Importante: Il tutorial ti chiederà il tuo "Storage Bucket URL". Puoi trovarlo nella console Firebase → Storage. Deve essere nel formato `gs://[IL-TUO-BUCKET-URL]`.</p>
                         <a 
                           href={`https://shell.cloud.google.com?cloudshell_git_repo=https://github.com/firebase/firebase-tools.git&cloudshell_tutorial=./docs/storage-cors-fix/tutorial.md`}
                           target="_blank" 
