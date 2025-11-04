@@ -3,7 +3,17 @@
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCollection, useFirestore, useUser, useMemoFirebase, useDoc } from '@/firebase';
-import { collection, doc, writeBatch, arrayUnion, arrayRemove } from 'firebase/firestore';
+import {
+  collection,
+  doc,
+  writeBatch,
+  arrayUnion,
+  arrayRemove,
+  query,
+  where,
+  getDocs,
+  addDoc,
+} from 'firebase/firestore';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -17,6 +27,7 @@ type UserType = {
   name: string;
   username: string;
   avatarId?: string;
+  avatarUrl?: string;
   followers?: string[];
   following?: string[];
 };
@@ -31,11 +42,13 @@ export default function SearchPage() {
   const usersCollectionRef = useMemoFirebase(() => collection(firestore, 'users'), [firestore]);
 
   const { data: users, isLoading } = useCollection<UserType>(usersCollectionRef);
-  
-  const { data: currentUserDoc } = useDoc<UserType>(
-    useMemoFirebase(() => (currentUser ? doc(firestore, 'users', currentUser.uid) : null), [firestore, currentUser])
-  );
 
+  const { data: currentUserDoc } = useDoc<UserType>(
+    useMemoFirebase(() => (currentUser ? doc(firestore, 'users', currentUser.uid) : null), [
+      firestore,
+      currentUser,
+    ])
+  );
 
   const filteredUsers = useMemo(() => {
     if (!users) return [];
@@ -46,14 +59,14 @@ export default function SearchPage() {
         user.id !== currentUser?.uid
     );
   }, [users, searchTerm, currentUser]);
-  
+
   const handleFollow = async (targetUserId: string) => {
     if (!currentUser || !firestore) return;
 
     const batch = writeBatch(firestore);
     const currentUserRef = doc(firestore, 'users', currentUser.uid);
     const targetUserRef = doc(firestore, 'users', targetUserId);
-    
+
     const isCurrentlyFollowing = currentUserDoc?.following?.includes(targetUserId);
 
     try {
@@ -68,40 +81,78 @@ export default function SearchPage() {
       }
       await batch.commit();
     } catch (error) {
-        console.error("Errore nel seguire/smettere di seguire l'utente:", error);
-        toast({
-            variant: "destructive",
-            title: "Qualcosa è andato storto",
-            description: "Impossibile seguire/smettere di seguire l'utente. Riprova."
-        });
+      console.error("Errore nel seguire/smettere di seguire l'utente:", error);
+      toast({
+        variant: 'destructive',
+        title: 'Qualcosa è andato storto',
+        description: "Impossibile seguire/smettere di seguire l'utente. Riprova.",
+      });
     }
   };
 
-  const handleMessage = (userId: string) => {
-    // This will be updated to handle Realtime Database chat creation
-    router.push(`/chat?userId=${userId}`);
+  const handleMessage = async (targetUserId: string) => {
+    if (!currentUser || !firestore) return;
+
+    // Check if a chat already exists
+    const chatsRef = collection(firestore, 'chats');
+    const q = query(
+      chatsRef,
+      where('participants', 'array-contains', currentUser.uid)
+    );
+
+    const querySnapshot = await getDocs(q);
+    let existingChatId: string | null = null;
+
+    querySnapshot.forEach((doc) => {
+      const chat = doc.data();
+      if (chat.participants.includes(targetUserId)) {
+        existingChatId = doc.id;
+      }
+    });
+
+    if (existingChatId) {
+      router.push(`/chat/${existingChatId}`);
+    } else {
+      // Create a new chat
+      try {
+        const newChatRef = await addDoc(chatsRef, {
+          participants: [currentUser.uid, targetUserId],
+          createdAt: new Date(),
+        });
+        router.push(`/chat/${newChatRef.id}`);
+      } catch (error) {
+        console.error("Errore nella creazione della chat:", error);
+        toast({
+          variant: 'destructive',
+          title: 'Errore',
+          description: 'Impossibile avviare una nuova chat.',
+        });
+      }
+    }
   };
 
-  const getAvatar = (avatarId: string | undefined) => {
-    const avatar = PlaceHolderImages.find((p) => p.id === avatarId);
+  const getAvatar = (user: UserType) => {
+    if (user.avatarUrl) {
+        return { imageUrl: user.avatarUrl, imageHint: 'person portrait' };
+    }
+    const avatar = PlaceHolderImages.find((p) => p.id === user.avatarId);
     if (avatar) {
       return {
         imageUrl: avatar.imageUrl,
         imageHint: avatar.imageHint,
-      }
+      };
     }
     // Return a default if no specific avatar is found
-    const defaultAvatar = PlaceHolderImages.find(p => p.id === 'avatar-1');
+    const defaultAvatar = PlaceHolderImages.find((p) => p.id === 'avatar-1');
     return {
       imageUrl: defaultAvatar?.imageUrl || '',
       imageHint: defaultAvatar?.imageHint || 'person portrait',
-    }
+    };
   };
 
   const isFollowing = (targetUserId: string) => {
     return !!currentUserDoc?.following?.includes(targetUserId);
   };
-
 
   return (
     <div className="container mx-auto max-w-lg px-4 py-8">
@@ -120,10 +171,10 @@ export default function SearchPage() {
 
       <div className="flex flex-col space-y-4">
         {filteredUsers.map((user) => {
-          const avatar = getAvatar(user.avatarId);
+          const avatar = getAvatar(user);
           return (
             <div key={user.id} className="flex items-center space-x-4 rounded-lg bg-card p-3">
-              <Link href={`/profile/${user.id}`} className='flex items-center space-x-4 flex-1'>
+              <Link href={`/profile/${user.id}`} className="flex items-center space-x-4 flex-1">
                 <Avatar>
                   <AvatarImage src={avatar.imageUrl} alt={user.name} data-ai-hint={avatar.imageHint} />
                   <AvatarFallback>{user.name?.charAt(0)}</AvatarFallback>
@@ -134,9 +185,9 @@ export default function SearchPage() {
                 </div>
               </Link>
               <div className="flex space-x-2">
-                <Button 
-                  size="sm" 
-                  variant={isFollowing(user.id) ? "outline" : "default"}
+                <Button
+                  size="sm"
+                  variant={isFollowing(user.id) ? 'outline' : 'default'}
                   onClick={() => handleFollow(user.id)}
                   disabled={!currentUserDoc} // Disable if current user data isn't loaded
                 >

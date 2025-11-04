@@ -6,50 +6,16 @@
       "type": "object",
       "description": "Represents a user within the application.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the user."
-        },
-        "username": {
-          "type": "string",
-          "description": "The user's unique username."
-        },
-        "avatarUrl": {
-          "type": "string",
-          "description": "URL of the user's avatar image.",
-          "format": "uri"
-        },
-        "bio": {
-          "type": "string",
-          "description": "A short biography of the user."
-        },
-        "theme": {
-          "type": "string",
-          "description": "The user's selected theme (e.g., Titanium, Graphite, Midnight)."
-        },
-        "privacy": {
-          "type": "string",
-          "description": "Privacy setting for the user account (public/private)."
-        },
-        "followers": {
-          "type": "array",
-          "description": "A list of user IDs that follow this user.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "following": {
-          "type": "array",
-          "description": "A list of user IDs that this user follows.",
-          "items": {
-            "type": "string"
-          }
-        }
+        "id": { "type": "string", "description": "Unique identifier for the user." },
+        "username": { "type": "string", "description": "The user's unique username." },
+        "avatarUrl": { "type": "string", "description": "URL of the user's avatar image.", "format": "uri" },
+        "bio": { "type": "string", "description": "A short biography of the user." },
+        "theme": { "type": "string", "description": "The user's selected theme (e.g., Titanium, Graphite, Midnight)." },
+        "privacy": { "type": "string", "description": "Privacy setting for the user account (public/private)." },
+        "followers": { "type": "array", "description": "A list of user IDs that follow this user.", "items": { "type": "string" } },
+        "following": { "type": "array", "description": "A list of user IDs that this user follows.", "items": { "type": "string" } }
       },
-      "required": [
-        "id",
-        "username"
-      ]
+      "required": ["id", "username"]
     },
     "Post": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -57,31 +23,12 @@
       "type": "object",
       "description": "Represents a user-generated post ('moment').",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the post."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to the User who created the post. (Relationship: User 1:N Post)"
-        },
-        "contentUrl": {
-          "type": "string",
-          "description": "URL of the hidden content (photo/message).",
-          "format": "uri"
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the post was created.",
-          "format": "date-time"
-        }
+        "id": { "type": "string", "description": "Unique identifier for the post." },
+        "userId": { "type": "string", "description": "Reference to the User who created the post. (Relationship: User 1:N Post)" },
+        "contentUrl": { "type": "string", "description": "URL of the hidden content (photo/message).", "format": "uri" },
+        "createdAt": { "type": "string", "description": "Timestamp indicating when the post was created.", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "userId",
-        "contentUrl",
-        "createdAt"
-      ]
+      "required": ["id", "userId", "contentUrl", "createdAt"]
     },
     "Reveal": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -89,30 +36,12 @@
       "type": "object",
       "description": "Represents a reveal action of a post by a user.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the reveal event."
-        },
-        "postId": {
-          "type": "string",
-          "description": "Reference to the Post that was revealed. (Relationship: Post 1:N Reveal)"
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to the User who revealed the post. (Relationship: User 1:N Reveal)"
-        },
-        "revealedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the post was revealed.",
-          "format": "date-time"
-        }
+        "id": { "type": "string", "description": "Unique identifier for the reveal event." },
+        "postId": { "type": "string", "description": "Reference to the Post that was revealed. (Relationship: Post 1:N Reveal)" },
+        "userId": { "type": "string", "description": "Reference to the User who revealed the post. (Relationship: User 1:N Reveal)" },
+        "revealedAt": { "type": "string", "description": "Timestamp indicating when the post was revealed.", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "postId",
-        "userId",
-        "revealedAt"
-      ]
+      "required": ["id", "postId", "userId", "revealedAt"]
     },
     "Friendship": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -120,122 +49,72 @@
       "type": "object",
       "description": "Represents a friendship relationship between two users.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the friendship."
-        },
-        "user1Id": {
-          "type": "string",
-          "description": "Reference to the first user in the friendship. (Relationship: User N:N User via Friendship)"
-        },
-        "user2Id": {
-          "type": "string",
-          "description": "Reference to the second user in the friendship. (Relationship: User N:N User via Friendship)"
-        },
-        "status": {
-          "type": "string",
-          "description": "The status of the friendship (e.g., pending, accepted, rejected)."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the friendship was initiated.",
-          "format": "date-time"
-        }
+        "id": { "type": "string", "description": "Unique identifier for the friendship." },
+        "user1Id": { "type": "string", "description": "Reference to the first user in the friendship. (Relationship: User N:N User via Friendship)" },
+        "user2Id": { "type": "string", "description": "Reference to the second user in the friendship. (Relationship: User N:N User via Friendship)" },
+        "status": { "type": "string", "description": "The status of the friendship (e.g., pending, accepted, rejected)." },
+        "createdAt": { "type": "string", "description": "Timestamp indicating when the friendship was initiated.", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "user1Id",
-        "user2Id",
-        "status",
-        "createdAt"
-      ]
+      "required": ["id", "user1Id", "user2Id", "status", "createdAt"]
+    },
+    "Chat": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Chat",
+      "type": "object",
+      "description": "Represents a chat session between two or more users.",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the chat." },
+        "participants": { "type": "array", "description": "Array of user IDs participating in the chat.", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp when the chat was created." },
+        "lastMessage": { "type": "string", "description": "The text of the last message sent in the chat." }
+      },
+      "required": ["id", "participants", "createdAt"]
+    },
+    "Message": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Message",
+      "type": "object",
+      "description": "Represents a single message within a chat.",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the message." },
+        "chatId": { "type": "string", "description": "Reference to the Chat this message belongs to." },
+        "senderId": { "type": "string", "description": "User ID of the message sender." },
+        "text": { "type": "string", "description": "The content of the message." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Timestamp when the message was sent." }
+      },
+      "required": ["id", "chatId", "senderId", "text", "timestamp"]
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "google.com"
-    ]
+    "providers": ["password", "google.com"]
   },
   "firestore": {
     "structure": [
       {
         "path": "/users/{userId}",
-        "definition": {
-          "entityName": "User",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Stores user profile data.  Path-based ownership ensures only the user (or admin) can modify their own profile.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique ID of the user."
-            }
-          ]
-        }
+        "definition": { "entityName": "User", "schema": { "$ref": "#/backend/entities/User" }, "description": "Stores user profile data. Path-based ownership ensures only the user (or admin) can modify their own profile.", "params": [{ "name": "userId", "description": "The unique ID of the user." }] }
       },
       {
         "path": "/users/{userId}/posts/{postId}",
-        "definition": {
-          "entityName": "Post",
-          "schema": {
-            "$ref": "#/backend/entities/Post"
-          },
-          "description": "Stores posts created by a specific user. Path-based ownership simplifies security rules. The `userId` field is redundant but kept for potential future querying needs.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique ID of the user who created the post."
-            },
-            {
-              "name": "postId",
-              "description": "The unique ID of the post."
-            }
-          ]
-        }
+        "definition": { "entityName": "Post", "schema": { "$ref": "#/backend/entities/Post" }, "description": "Stores posts created by a specific user.", "params": [{ "name": "userId", "description": "The unique ID of the user who created the post." }, { "name": "postId", "description": "The unique ID of the post." }] }
       },
       {
         "path": "/users/{userId}/posts/{postId}/reveals/{revealId}",
-        "definition": {
-          "entityName": "Reveal",
-          "schema": {
-            "$ref": "#/backend/entities/Reveal"
-          },
-          "description": "Stores reveals for a specific post. Path-based ownership ensures only the user can create reveals for posts.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique ID of the user who created the post."
-            },
-            {
-              "name": "postId",
-              "description": "The unique ID of the post."
-            },
-            {
-              "name": "revealId",
-              "description": "The unique ID of the reveal."
-            }
-          ]
-        }
+        "definition": { "entityName": "Reveal", "schema": { "$ref": "#/backend/entities/Reveal" }, "description": "Stores reveals for a specific post.", "params": [{ "name": "userId", "description": "The unique ID of the user who created the post." }, { "name": "postId", "description": "The unique ID of the post." }, { "name": "revealId", "description": "The unique ID of the reveal." }] }
       },
       {
         "path": "/friendships/{friendshipId}",
-        "definition": {
-          "entityName": "Friendship",
-          "schema": {
-            "$ref": "#/backend/entities/Friendship"
-          },
-          "description": "Stores friendship relationships between users.  Security rules must check that either `user1Id` or `user2Id` matches `request.auth.uid`.",
-          "params": [
-            {
-              "name": "friendshipId",
-              "description": "The unique ID of the friendship."
-            }
-          ]
-        }
+        "definition": { "entityName": "Friendship", "schema": { "$ref": "#/backend/entities/Friendship" }, "description": "Stores friendship relationships between users.", "params": [{ "name": "friendshipId", "description": "The unique ID of the friendship." }] }
+      },
+      {
+        "path": "/chats/{chatId}",
+        "definition": { "entityName": "Chat", "schema": { "$ref": "#/backend/entities/Chat" }, "description": "Stores metadata for a chat session.", "params": [{ "name": "chatId", "description": "The unique ID of the chat." }] }
+      },
+      {
+        "path": "/chats/{chatId}/messages/{messageId}",
+        "definition": { "entityName": "Message", "schema": { "$ref": "#/backend/entities/Message" }, "description": "Stores all messages for a specific chat.", "params": [{ "name": "chatId", "description": "The unique ID of the chat." }, { "name": "messageId", "description": "The unique ID of the message." }] }
       }
     ],
-    "reasoning": "The Firestore structure is designed to support the core features of the Circle app, focusing on user authentication, feed of posts, reveal interactions, chat, and user profiles. It emphasizes authorization independence and QAPs through denormalization and structural segregation. The structure is optimized for security and scalability, using path-based ownership for user-specific data and membership maps for collaborative access where needed.\n\n1.  **User Data:** User profiles are stored in `/users/{userId}`. This path-based ownership simplifies security rules for accessing a user's own data.\n\n2.  **Posts:** Each user has their own collection of posts at `/users/{userId}/posts/{postId}`. This ensures clear ownership and simplifies `list` operations (QAPs) for a user's posts.  The `userId` field within the post document is redundant given the path structure, but is retained to support flexibility in queries (e.g., if posts were to be aggregated across users in the future).\n\n3.  **Reveals:** Reveals are stored under `/users/{userId}/posts/{postId}/reveals/{revealId}`.  This continues the hierarchical path for nested data, making ownership and access control straightforward.\n\n4.  **Friendships:** Friendships are modeled in the `/friendships/{friendshipId}` collection.  Security rules will need to validate that either `user1Id` or `user2Id` matches the authenticated user's ID.\n\nThis structure achieves Authorization Independence by avoiding `get()` calls in security rules.  User-specific data is accessed via path-based ownership, and all necessary information for authorization is either implicitly available from the path or directly within the document itself. QAPs are supported by segregating data based on ownership and access requirements, allowing for secure `list` operations on collections like `/users/{userId}/posts`."
+    "reasoning": "The Firestore structure is designed to support core features like user profiles, posts (moments), friendships, and now real-time chat. It uses path-based ownership for user-specific data (posts, reveals) and a top-level collection for many-to-many relationships (friendships, chats) to simplify security rules and queries."
   }
 }
