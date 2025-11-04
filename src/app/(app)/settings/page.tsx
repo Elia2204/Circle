@@ -50,24 +50,24 @@ export default function SettingsPage() {
 
           <div className="space-y-4">
             <h3 className="font-medium">Tema</h3>
-            <div className="flex justify-around rounded-lg border p-3">
+            <div className="flex flex-col sm:flex-row justify-around gap-2 rounded-lg border p-3">
               <Button
                 variant={theme === 'titanium' ? 'default' : 'outline'}
-                className="w-24"
+                className="flex-1"
                 onClick={() => setTheme('titanium')}
               >
                 Titanio
               </Button>
               <Button
                 variant={theme === 'graphite' ? 'default' : 'outline'}
-                className="w-24"
+                className="flex-1"
                 onClick={() => setTheme('graphite')}
               >
                 Grafite
               </Button>
               <Button
                 variant={theme === 'midnight' ? 'default' : 'outline'}
-                className="w-24"
+                className="flex-1"
                 onClick={() => setTheme('midnight')}
               >
                 Mezzanotte

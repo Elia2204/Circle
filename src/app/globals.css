@@ -8,7 +8,7 @@ body {
 
 @layer base {
   :root {
-    --background: 240 5% 7%; /* #101012 */
+    --background: 240 5% 7%; /* Fallback/Default Dark: #101012 */
     --foreground: 0 0% 93%; /* #EDEDED */
 
     --card: 240 5% 11%; /* #1B1B1D */
@@ -40,7 +40,7 @@ body {
   }
 
   .dark {
-    --background: 240 5% 7%; /* #101012 */
+    --background: 240 5% 7%; /* Fallback/Default Dark: #101012 */
     --foreground: 0 0% 93%; /* #EDEDED */
 
     --card: 240 5% 11%; /* #1B1B1D */
@@ -69,80 +69,73 @@ body {
     --ring: 265 91% 55%; /* #9C27FF */
   }
 
-  /* Light theme based on user's spec */
-  .light {
-    --background: 220 20% 98%; /* #F9FAFB */
-    --foreground: 240 6% 10%; /* #1A1A1A */
-    
-    --card: 0 0% 100%; /* #FFFFFF */
-    --card-foreground: 240 6% 10%;
-    
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 6% 10%;
-
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 0 0% 98%;
-
-    --secondary: 220 20% 96%; /* Lighter gray for secondary elements */
-    --secondary-foreground: 240 6% 10%;
-
-    --muted: 220 20% 96%;
-    --muted-foreground: 240 4% 42%; /* #6B6B6B */
-
-    --accent: 220 20% 96%;
-    --accent-foreground: 240 6% 10%;
-
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 0 0% 0% / 0.08;
-    --input: 220 20% 92%;
-    --ring: 220 95% 58%; /* #0091FF */
-  }
-
-  /* Titanium Theme */
+  /* Titanium Theme (Light) */
   .theme-titanium {
-    --background: 210 6% 10%; /* Dark blue-gray */
-    --foreground: 0 0% 98%;
-    --card: 210 6% 14%;
-    --primary: 200 80% 55%; /* Bright cyan */
-    --primary-foreground: 210 6% 10%;
-    --secondary: 210 6% 20%;
-    --accent: 200 80% 55%;
-    --accent-foreground: 210 6% 10%;
-    --border: 210 6% 25%;
-    --input: 210 6% 25%;
-    --ring: 200 80% 55%;
+    --background: 0 0% 91.8%; /* #EAEAEA */
+    --foreground: 0 0% 9.8%;  /* #1A1A1A */
+    --card: 0 0% 100%;       /* #FFFFFF */
+    --card-foreground: 0 0% 9.8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 9.8%;
+    --primary: 197 100% 47.8%; /* #00AEEF */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 94.9%;   /* #F2F2F2 */
+    --secondary-foreground: 0 0% 9.8%;
+    --muted: 0 0% 94.9%;
+    --muted-foreground: 0 0% 33.3%; /* #555555 */
+    --accent: 197 100% 47.8%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 62.8% 50.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 0% / 0.05;
+    --input: 0 0% 94.9%;
+    --ring: 197 100% 47.8%;
   }
 
-  /* Graphite Theme */
+  /* Graphite Theme (Dark) */
   .theme-graphite {
-    --background: 0 0% 7%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 12%;
-    --primary: 215 8% 36%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 15%;
-    --accent: 230 3% 67%;
-    --accent-foreground: 0 0% 7%;
-    --border: 0 0% 15%;
-    --input: 0 0% 15%;
-    --ring: 230 3% 67%;
+    --background: 240 2.3% 11%;    /* #1C1C1E */
+    --foreground: 0 0% 100%;      /* #FFFFFF */
+    --card: 220 2.4% 17.1%;    /* #2A2A2D */
+    --card-foreground: 0 0% 100%;
+    --popover: 240 2.3% 11%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 231 25% 61%;   /* #5C6BC0 */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 2.4% 17.1%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 220 2.4% 17.1%;
+    --muted-foreground: 0 0% 62.7%; /* #A0A0A0 */
+    --accent: 231 25% 61%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 62.8% 50.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 100% / 0.08;
+    --input: 220 2.4% 17.1%;
+    --ring: 231 25% 61%;
   }
 
-  /* Midnight Theme */
+  /* Midnight Theme (Ultra Dark) */
   .theme-midnight {
-    --background: 240 10% 3.9%; /* Pure black */
-    --foreground: 0 0% 98%;
-    --card: 240 10% 8%;
-    --primary: 260 85% 65%; /* Vibrant purple */
+    --background: 240 14.8% 5.7%;  /* #0B0B10 */
+    --foreground: 0 0% 87.8%;    /* #E0E0E0 */
+    --card: 240 7.7% 8.6%;      /* #141418 */
+    --card-foreground: 0 0% 87.8%;
+    --popover: 240 14.8% 5.7%;
+    --popover-foreground: 0 0% 87.8%;
+    --primary: 222 100% 50%; /* #005CFF */
     --primary-foreground: 0 0% 98%;
-    --secondary: 240 10% 12%;
-    --accent: 260 85% 65%;
+    --secondary: 240 7.7% 8.6%;
+    --secondary-foreground: 0 0% 87.8%;
+    --muted: 240 7.7% 8.6%;
+    --muted-foreground: 0 0% 49.4%; /* #7E7E7E */
+    --accent: 271 88% 56%;  /* #A020F0 */
     --accent-foreground: 0 0% 98%;
-    --border: 240 10% 15%;
-    --input: 240 10% 15%;
-    --ring: 260 85% 65%;
+    --destructive: 0 62.8% 50.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 222 100% 50% / 0.3; /* #0078FF at 30% opacity */
+    --input: 240 7.7% 8.6%;
+    --ring: 271 88% 56%;
   }
 }
 
