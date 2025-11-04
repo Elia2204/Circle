@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, FormEvent, useEffect, useRef } from 'react';
+import { useState, useMemo, FormEvent, useEffect, useRef }from 'react';
 import Image from 'next/image';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -18,6 +18,7 @@ import {
   addDoc,
   query,
   orderBy,
+  updateDoc,
 } from 'firebase/firestore';
 
 type User = {
@@ -31,6 +32,7 @@ type User = {
 type Chat = {
   id: string;
   participants: string[];
+  lastMessage?: string;
 };
 
 type Message = {
@@ -79,20 +81,27 @@ export default function ChatPage() {
   };
 
   useEffect(() => {
-    scrollToBottom();
+    // Aggiunge un piccolo ritardo per assicurarsi che il DOM sia aggiornato
+    setTimeout(scrollToBottom, 100);
   }, [messages]);
 
 
   const handleSendMessage = async (e: FormEvent) => {
     e.preventDefault();
-    if (newMessage.trim() === '' || !currentUser || !messagesRef) return;
+    if (newMessage.trim() === '' || !currentUser || !messagesRef || !chatRef) return;
 
     try {
-      await addDoc(messagesRef.parent, {
-        senderId: currentUser.uid,
-        text: newMessage,
-        timestamp: serverTimestamp(),
-      });
+      // Usa una Promise.all per eseguire le operazioni in parallelo
+      await Promise.all([
+        addDoc(messagesRef.parent, {
+          senderId: currentUser.uid,
+          text: newMessage,
+          timestamp: serverTimestamp(),
+        }),
+        updateDoc(chatRef, {
+          lastMessage: newMessage,
+        })
+      ]);
       setNewMessage('');
     } catch (error) {
       console.error('Errore durante l\'invio del messaggio:', error);
@@ -118,26 +127,31 @@ export default function ChatPage() {
   const otherUserAvatar = getAvatar(otherUser);
 
   return (
-    <div className="flex h-screen flex-col bg-background">
+    <div className="flex h-screen flex-col bg-background text-foreground">
       {/* Header */}
-      <header className="flex items-center space-x-4 border-b p-4">
+      <header className="flex shrink-0 items-center space-x-4 border-b border-white/5 p-4 bg-background/80 backdrop-blur-lg sticky top-0 z-10">
         <Link href="/feed">
-          <ArrowLeft className="h-6 w-6 text-foreground" />
+          <Button variant="ghost" size="icon" className="hover:bg-white/10">
+            <ArrowLeft className="h-6 w-6 text-foreground" />
+          </Button>
         </Link>
         {otherUser && (
-            <Avatar>
-            <AvatarImage src={otherUserAvatar?.imageUrl} alt={otherUser.name} data-ai-hint={otherUserAvatar?.imageHint} />
-            <AvatarFallback>{otherUser.name.charAt(0)}</AvatarFallback>
-            </Avatar>
+            <div className="relative">
+                <Avatar>
+                    <AvatarImage src={otherUserAvatar?.imageUrl} alt={otherUser.name} data-ai-hint={otherUserAvatar?.imageHint} />
+                    <AvatarFallback>{otherUser.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <div className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-green-500 border-2 border-background animate-pulse" />
+            </div>
         )}
         <div className="flex-1">
           <p className="font-semibold">{otherUser?.name || 'Caricamento...'}</p>
-          <p className="text-xs text-muted-foreground">Online</p>
+          <p className="text-xs text-green-400">Online</p>
         </div>
       </header>
 
       {/* Messages */}
-      <main className="flex-1 overflow-y-auto p-4 space-y-6">
+      <main className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4">
         {messages?.map((msg, index) => {
           const isCurrentUser = msg.senderId === currentUser?.uid;
           const showAvatar = !isCurrentUser && (index === 0 || messages[index - 1]?.senderId !== msg.senderId);
@@ -145,7 +159,7 @@ export default function ChatPage() {
           return (
             <div
               key={msg.id}
-              className={cn('flex items-end gap-2', isCurrentUser ? 'justify-end' : 'justify-start')}
+              className={cn('flex items-end gap-2 group animate-in slide-in-from-bottom-4 fade-in-0 duration-300', isCurrentUser ? 'justify-end' : 'justify-start')}
             >
               {!isCurrentUser && (
                 <div className="h-8 w-8 shrink-0">
@@ -160,17 +174,17 @@ export default function ChatPage() {
 
               <div
                 className={cn(
-                  'max-w-xs rounded-2xl px-4 py-2 shadow-md md:max-w-md',
+                  'max-w-xs rounded-2xl px-4 py-2.5 shadow-md md:max-w-md transition-all',
                   isCurrentUser
-                    ? 'rounded-br-lg bg-gradient-to-r from-sky-500 to-blue-600 text-white'
-                    : 'rounded-bl-lg bg-[#2C2C2E] text-white'
+                    ? 'rounded-br-lg bg-gradient-to-r from-blue-600 to-purple-600 text-white'
+                    : 'rounded-bl-lg bg-[#1E1E22] text-white'
                 )}
               >
                 <p className="text-sm">{msg.text}</p>
-                 <p className={cn("text-xs mt-1 text-right", isCurrentUser ? 'text-blue-100/70' : 'text-gray-400')}>
-                    {msg.timestamp?.toDate().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) || ''}
-                  </p>
               </div>
+               <p className={cn("text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity", isCurrentUser ? 'order-first mr-2' : 'ml-2')}>
+                    {msg.timestamp?.toDate().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) || ''}
+               </p>
             </div>
           );
         })}
@@ -178,23 +192,23 @@ export default function ChatPage() {
       </main>
 
       {/* Input Bar */}
-      <footer className="border-t bg-background p-4">
-        <form onSubmit={handleSendMessage} className="flex items-center space-x-2">
-          <Button variant="ghost" size="icon" type="button">
+      <footer className="shrink-0 border-t border-white/5 bg-[#1B1B1D]/80 backdrop-blur-lg p-4 sticky bottom-0">
+        <form onSubmit={handleSendMessage} className="flex items-center space-x-2 max-w-4xl mx-auto">
+          <Button variant="ghost" size="icon" type="button" className="hover:bg-white/10 rounded-full">
             <Paperclip className="h-5 w-5 text-muted-foreground" />
           </Button>
-           <Button variant="ghost" size="icon" type="button">
+           <Button variant="ghost" size="icon" type="button" className="hover:bg-white/10 rounded-full">
             <Mic className="h-5 w-5 text-muted-foreground" />
           </Button>
           <Input
             type="text"
             placeholder="Messaggio..."
-            className="flex-1 rounded-full bg-muted px-4"
+            className="flex-1 rounded-full bg-muted px-4 py-2 border-transparent focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-0 transition-shadow"
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
           />
-          <Button type="submit" size="icon" className="rounded-full bg-gradient-to-r from-sky-500 to-blue-600">
-            <Send className="h-5 w-5 text-white" />
+          <Button type="submit" size="icon" className="rounded-full bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg hover:shadow-purple-500/50 transition-shadow duration-300 active:scale-95">
+            <Send className="h-5 w-5" />
           </Button>
         </form>
       </footer>

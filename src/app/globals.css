@@ -3,53 +3,101 @@
 @tailwind utilities;
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Poppins', sans-serif;
 }
 
 @layer base {
   :root {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
+    --background: 240 5% 7%; /* #101012 */
+    --foreground: 0 0% 93%; /* #EDEDED */
+
+    --card: 240 5% 11%; /* #1B1B1D */
+    --card-foreground: 0 0% 93%; /* #EDEDED */
+
+    --popover: 240 5% 7%;
+    --popover-foreground: 0 0% 93%;
+
     --primary: 0 0% 98%;
     --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
+    
+    --secondary: 240 5% 13%; /* #1E1E22 */
+    --secondary-foreground: 0 0% 93%;
+
+    --muted: 240 5% 13%; /* #1E1E22 */
+    --muted-foreground: 240 2% 63%; /* #A1A1A1 */
+
+    --accent: 240 5% 13%;
+    --accent-foreground: 0 0% 93%;
+
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
+
+    --border: 0 0% 100% / 0.08;
+    --input: 240 5% 13%;
+    --ring: 265 91% 55%; /* #9C27FF */
+    
     --radius: 0.5rem;
   }
 
   .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
+    --background: 240 5% 7%; /* #101012 */
+    --foreground: 0 0% 93%; /* #EDEDED */
+
+    --card: 240 5% 11%; /* #1B1B1D */
+    --card-foreground: 0 0% 93%; /* #EDEDED */
+
+    --popover: 240 5% 7%;
+    --popover-foreground: 0 0% 93%;
+
     --primary: 0 0% 98%;
     --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
+    
+    --secondary: 240 5% 13%; /* #1E1E22 */
+    --secondary-foreground: 0 0% 93%;
+
+    --muted: 240 5% 13%; /* #1E1E22 */
+    --muted-foreground: 240 2% 63%; /* #A1A1A1 */
+
+    --accent: 240 5% 13%;
+    --accent-foreground: 0 0% 93%;
+
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
+
+    --border: 0 0% 100% / 0.08;
+    --input: 240 5% 13%;
+    --ring: 265 91% 55%; /* #9C27FF */
+  }
+
+  /* Light theme based on user's spec */
+  .light {
+    --background: 220 20% 98%; /* #F9FAFB */
+    --foreground: 240 6% 10%; /* #1A1A1A */
+    
+    --card: 0 0% 100%; /* #FFFFFF */
+    --card-foreground: 240 6% 10%;
+    
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 6% 10%;
+
+    --primary: 240 5.9% 10%;
+    --primary-foreground: 0 0% 98%;
+
+    --secondary: 220 20% 96%; /* Lighter gray for secondary elements */
+    --secondary-foreground: 240 6% 10%;
+
+    --muted: 220 20% 96%;
+    --muted-foreground: 240 4% 42%; /* #6B6B6B */
+
+    --accent: 220 20% 96%;
+    --accent-foreground: 240 6% 10%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 0 0% 0% / 0.08;
+    --input: 220 20% 92%;
+    --ring: 220 95% 58%; /* #0091FF */
   }
 
   /* Titanium Theme */
@@ -104,5 +152,23 @@ body {
   }
   body {
     @apply bg-background text-foreground;
+    /* Custom scrollbar styling */
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--accent)) hsl(var(--background));
+  }
+
+  /* For Webkit browsers like Chrome, Safari */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--background));
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--accent));
+    border-radius: 6px;
+    border: 3px solid hsl(var(--background));
   }
 }
