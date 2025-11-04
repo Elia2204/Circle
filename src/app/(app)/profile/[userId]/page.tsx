@@ -1,8 +1,8 @@
 'use client';
 
-import { useDoc, useFirestore, useMemoFirebase, useUser } from '@/firebase';
+import { useDoc, useFirestore, useMemoFirebase, useUser, useStorage } from '@/firebase';
 import { collection, doc, query, where, updateDoc } from 'firebase/firestore';
-import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -29,6 +29,7 @@ type User = {
 export default function UserProfilePage() {
   const { userId } = useParams();
   const firestore = useFirestore();
+  const storage = useStorage();
   const { user: currentUser } = useUser();
   const router = useRouter();
 
@@ -49,14 +50,17 @@ export default function UserProfilePage() {
   const handleAvatarUpdate = async (blob: Blob) => {
     if (!currentUser || !firestore) return;
     
-    const storage = getStorage();
-    const avatarRef = ref(storage, `avatars/${currentUser.uid}/profile.jpg`);
+    const avatarPath = `avatars/${currentUser.uid}/profile.jpg`;
+    const avatarRef = ref(storage, avatarPath);
     
     try {
       await uploadBytes(avatarRef, blob);
       const downloadURL = await getDownloadURL(avatarRef);
       const userRef = doc(firestore, 'users', currentUser.uid);
-      await updateDoc(userRef, { avatarUrl: downloadURL });
+      await updateDoc(userRef, { 
+        avatarUrl: downloadURL,
+        avatarStoragePath: avatarPath, // Save storage path for future reference
+      });
       setIsCropperOpen(false);
       // The useDoc hook will automatically reflect the change.
     } catch (error) {

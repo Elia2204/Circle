@@ -8,25 +8,17 @@ service firebase.storage {
       return request.auth != null;
     }
 
-    // Helper function to get the user's ID from the path.
-    function getUserId(path) {
-      return path[1]; // e.g. /posts/{userId}/... -> userId
-    }
-
     // Rules for user-generated posts/moments
+    // Allow users to write only to their own folder.
     match /posts/{userId}/{allPaths=**} {
-      // Allow anyone to read posts (for feeds).
       allow read: if true;
-      // Allow authenticated users to write only to their own folder.
       allow write: if isSignedIn() && request.auth.uid == userId;
     }
 
     // Rules for user profile pictures
+    // Allow users to write only to their own avatar path.
     match /avatars/{userId}/{allPaths=**} {
-      // Allow anyone to read profile pictures.
       allow read: if true;
-      // Allow authenticated users to write only to their own avatar path.
-      // Limit file size to 5MB.
       allow write: if isSignedIn() && request.auth.uid == userId && request.resource.size < 5 * 1024 * 1024;
     }
 

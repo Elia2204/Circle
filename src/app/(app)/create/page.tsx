@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Camera, Loader2 } from 'lucide-react';
-import { useAuth, useFirestore, useStorage } from '@/firebase';
+import { useFirestore, useStorage, useUser } from '@/firebase';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
@@ -20,10 +20,9 @@ export default function CreatePage() {
   const [isUploading, setIsUploading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
-  const auth = useAuth();
   const firestore = useFirestore();
   const storage = useStorage();
-  const { user } = useAuth();
+  const { user } = useUser();
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -43,7 +42,7 @@ export default function CreatePage() {
       toast({
         variant: 'destructive',
         title: 'Informazioni mancanti',
-        description: 'Seleziona un\'immagine e assicurati di aver effettuato l\'accesso.',
+        description: "Seleziona un'immagine e assicurati di aver effettuato l'accesso.",
       });
       return;
     }
@@ -51,19 +50,23 @@ export default function CreatePage() {
     setIsUploading(true);
 
     try {
-      // 1. Upload image to Firebase Storage
-      const imageRef = ref(storage, `posts/${user.uid}/${Date.now()}_${imageFile.name}`);
+      // 1. Create a dynamic and unique path in Firebase Storage
+      const imagePath = `posts/${user.uid}/${Date.now()}_${imageFile.name}`;
+      const imageRef = ref(storage, imagePath);
+
+      // 2. Upload image to Firebase Storage
       await uploadBytes(imageRef, imageFile);
 
-      // 2. Get the download URL
+      // 3. Get the download URL
       const downloadURL = await getDownloadURL(imageRef);
 
-      // 3. Create a new post document in Firestore
+      // 4. Create a new post document in Firestore
       const postsCollectionRef = collection(firestore, 'users', user.uid, 'posts');
       await addDoc(postsCollectionRef, {
         userId: user.uid,
         content: content,
         contentUrl: downloadURL,
+        storagePath: imagePath, // Save the path for future management (e.g., deletion)
         createdAt: serverTimestamp(),
         likes: [],
         comments: [],
