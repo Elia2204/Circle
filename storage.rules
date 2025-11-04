@@ -7,24 +7,26 @@ service firebase.storage {
     function isSignedIn() {
       return request.auth != null;
     }
-
+    
+    // Default read access for authenticated users to any file.
+    // This is safe for public assets like profile pictures and post content.
+    allow read: if isSignedIn();
+    
     // Rules for user-generated posts/moments
-    // Allow users to write only to their own folder.
+    // Restrict write access to the user's own folder.
     match /posts/{userId}/{allPaths=**} {
-      allow read: if true;
       allow write: if isSignedIn() && request.auth.uid == userId;
     }
 
     // Rules for user profile pictures
-    // Allow users to write only to their own avatar path.
+    // Restrict write access to the user's own avatar path.
     match /avatars/{userId}/{allPaths=**} {
-      allow read: if true;
-      allow write: if isSignedIn() && request.auth.uid == userId && request.resource.size < 5 * 1024 * 1024;
-    }
-
-    // Default deny: Disallow any other read/write operations.
-    match /{allPaths=**} {
-      allow read, write: if false;
+      // Allow write if the user is signed in, the path matches their UID,
+      // and the file is an image under 5MB.
+      allow write: if isSignedIn() 
+                    && request.auth.uid == userId
+                    && request.resource.size < 5 * 1024 * 1024
+                    && request.resource.contentType.matches('image/.*');
     }
   }
 }
