@@ -15,10 +15,10 @@ export default function LoginPage() {
   const isLoading = isUserLoading || isRedirectResultLoading;
 
   useEffect(() => {
-    if (!isLoading && user) {
+    if (!isUserLoading && user) {
       router.push('/feed');
     }
-  }, [user, isLoading, router]);
+  }, [user, isUserLoading, router]);
 
   if (isLoading || user) {
     return (

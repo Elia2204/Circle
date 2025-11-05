@@ -3,7 +3,7 @@
 import React, { DependencyList, createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
 import { FirebaseApp } from 'firebase/app';
 import { Firestore, doc, setDoc, getDoc } from 'firebase/firestore';
-import { Auth, User, onAuthStateChanged, getRedirectResult, GoogleAuthProvider, linkWithCredential, AuthErrorCodes, signInWithCredential } from 'firebase/auth';
+import { Auth, User, onAuthStateChanged, getRedirectResult, GoogleAuthProvider } from 'firebase/auth';
 import { FirebaseStorage } from 'firebase/storage';
 import { Database } from 'firebase/database';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener'
@@ -72,7 +72,7 @@ const ensureUserDocument = async (firestore: Firestore, user: User) => {
 
     if (!userDoc.exists()) {
         const email = user.email || '';
-        const name = user.displayName || email.split('@')[0];
+        const name = user.displayName || email.split('@')[0] || 'Nuovo Utente';
         const username = name.toLowerCase().replace(/[^a-z0-9]/g, '');
 
         try {
@@ -119,50 +119,35 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       return;
     }
 
-    // Handle Google Sign In redirect result first
-    getRedirectResult(auth)
-      .then((result) => {
-        // This will be null if there's no redirect result
-        if (result && result.user) {
-          // User has successfully signed in with Google.
-          // The onAuthStateChanged listener will handle the user object update.
-          // We can also ensure the user document exists here.
-          ensureUserDocument(firestore, result.user);
-        }
-      })
-      .catch((error) => {
-        // Handle account linking if the user already exists with a different credential
-        if (error.code === AuthErrorCodes.ACCOUNT_EXISTS) {
-          const pendingCred = GoogleAuthProvider.credentialFromError(error);
-          const email = error.customData.email;
-          if (email && pendingCred) {
-             // In a real app, you would prompt for the password.
-             // For now, we'll log and let the user sign in with their original method.
-             console.warn(`L'utente con email ${email} esiste già. Per collegare gli account, accedi prima con il tuo metodo originale.`);
-          }
-        } else {
-          console.error("FirebaseProvider: errore getRedirectResult:", error);
-          setUserAuthState(prevState => ({ ...prevState, userError: error }));
-        }
-      }).finally(() => {
-        // Finished processing the redirect, whether it succeeded or failed.
-        setUserAuthState(prevState => ({ ...prevState, isRedirectResultLoading: false }));
-      });
-
-
+    // This handles both the redirect result and the initial auth state.
     const unsubscribe = onAuthStateChanged(
       auth,
-      (firebaseUser) => { // Auth state determined
+      async (firebaseUser) => { // Auth state determined
         if (firebaseUser) {
-          ensureUserDocument(firestore, firebaseUser);
+           // User is signed in. Ensure their document exists.
+          await ensureUserDocument(firestore, firebaseUser);
+          setUserAuthState(prevState => ({ ...prevState, user: firebaseUser, isUserLoading: false }));
+        } else {
+          // No user is signed in.
+          setUserAuthState(prevState => ({ ...prevState, user: null, isUserLoading: false }));
         }
-        setUserAuthState(prevState => ({ ...prevState, user: firebaseUser, isUserLoading: false }));
       },
       (error) => { // Auth listener error
         console.error("FirebaseProvider: errore onAuthStateChanged:", error);
         setUserAuthState({ user: null, isUserLoading: false, isRedirectResultLoading: false, userError: error });
       }
     );
+    
+    // Process the redirect result separately to manage its specific loading state.
+    getRedirectResult(auth)
+      .catch((error) => {
+        console.error("FirebaseProvider: errore getRedirectResult:", error);
+        setUserAuthState(prevState => ({ ...prevState, userError: error }));
+      }).finally(() => {
+        // Finished processing the redirect, whether it succeeded or failed.
+        setUserAuthState(prevState => ({ ...prevState, isRedirectResultLoading: false }));
+      });
+
 
     return () => unsubscribe(); // Cleanup
   }, [auth, firestore]); // Depends on the auth instance
