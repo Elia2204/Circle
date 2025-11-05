@@ -20,7 +20,8 @@ import {
   orderBy,
   updateDoc,
 } from 'firebase/firestore';
-import { useToast } from '@/hooks/use-toast';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 type User = {
   id: string;
@@ -49,7 +50,6 @@ export default function ChatPage() {
   const { user: currentUser } = useAuth();
   const [newMessage, setNewMessage] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const { toast } = useToast();
 
   const chatRef = useMemoFirebase(
     () => (firestore && chatId ? doc(firestore, 'chats', chatId as string) : null),
@@ -92,28 +92,43 @@ export default function ChatPage() {
 
     const currentChatRef = doc(firestore, 'chats', chatId as string);
     const messagesCollectionRef = collection(firestore, 'chats', chatId as string, 'messages');
+    
+    const messageData = {
+      senderId: currentUser.uid,
+      text: newMessage,
+      timestamp: serverTimestamp(),
+    };
+    
+    const chatUpdateData = {
+      lastMessage: newMessage,
+    };
 
-    try {
-      // Use Promise.all to perform operations in parallel
-      await Promise.all([
-        addDoc(messagesCollectionRef, {
-          senderId: currentUser.uid,
-          text: newMessage,
-          timestamp: serverTimestamp(),
-        }),
-        updateDoc(currentChatRef, {
-          lastMessage: newMessage,
-        }),
-      ]);
-      setNewMessage('');
-    } catch (error) {
-      console.error('Errore durante l\'invio del messaggio:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Invio fallito',
-        description: 'Impossibile inviare il messaggio. Controlla le regole di Firestore.',
-      });
-    }
+    // No try/catch. Let errors propagate to be caught by the global error handler.
+    Promise.all([
+      addDoc(messagesCollectionRef, messageData),
+      updateDoc(currentChatRef, chatUpdateData),
+    ]).catch(async (error) => {
+        // Emit a specific error for the chat update failing
+        errorEmitter.emit(
+          'permission-error',
+          new FirestorePermissionError({
+            path: currentChatRef.path,
+            operation: 'update',
+            requestResourceData: chatUpdateData,
+          })
+        );
+        // And/or a different error for the message creation
+         errorEmitter.emit(
+          'permission-error',
+          new FirestorePermissionError({
+            path: messagesCollectionRef.path,
+            operation: 'create',
+            requestResourceData: messageData,
+          })
+        );
+    });
+
+    setNewMessage('');
   };
 
   const getAvatar = (user: User | null | undefined) => {
@@ -245,5 +260,3 @@ export default function ChatPage() {
     </div>
   );
 }
-
-    

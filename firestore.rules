@@ -47,9 +47,14 @@ service cloud.firestore {
 
     // ----- CHATS -----
     match /chats/{chatId} {
-      // Allow read/write only if the user is a participant.
-      allow get, update: if request.auth != null && request.auth.uid in resource.data.participants;
+      // Allow read/list only if the user is a participant.
+      allow get: if request.auth != null && request.auth.uid in resource.data.participants;
       allow list, create: if request.auth != null;
+
+      // Allow updates to `lastMessage` if user is a participant.
+      allow update: if request.auth != null 
+                      && request.auth.uid in resource.data.participants
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage']);
     }
 
     match /chats/{chatId}/messages/{messageId} {
@@ -60,5 +65,3 @@ service cloud.firestore {
     }
   }
 }
-
-    
