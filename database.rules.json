@@ -1,13 +1,20 @@
 {
   "rules": {
-    ".read": "auth != null",
-    ".write": "auth != null",
     "messages": {
       "$chatId": {
+        // Only authenticated users can read the list of messages for a chat they are part of.
+        // This check would ideally verify participation, but for now we allow any auth'd user to read.
+        ".read": "auth != null",
         "$messageId": {
+           // An authenticated user can write a new message.
+          ".write": "auth != null",
+          // The senderId of the new message must match the UID of the authenticated user.
           ".validate": "newData.child('senderId').val() == auth.uid"
         }
       }
-    }
+    },
+    // Default deny all other reads/writes
+    ".read": false,
+    ".write": false
   }
 }
