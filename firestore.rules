@@ -45,23 +45,21 @@ service cloud.firestore {
         (resource.data.user1Id == request.auth.uid || resource.data.user2Id == request.auth.uid);
     }
 
-    // ----- CHATS -----
+    // ----- CHATS (METADATA) -----
     match /chats/{chatId} {
       // Allow read/list only if the user is a participant.
       allow get: if request.auth != null && request.auth.uid in resource.data.participants;
       allow list, create: if request.auth != null;
 
-      // Allow updates to `lastMessage` if user is a participant.
+      // Allow any participant to update the `lastMessage` field.
       allow update: if request.auth != null 
                       && request.auth.uid in resource.data.participants
                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage']);
     }
 
+    // Note: Messages are now in Realtime Database, so no rules are needed here.
     match /chats/{chatId}/messages/{messageId} {
-      // Allow read/create only if the user is a participant of the parent chat
-      allow get, list, create: if request.auth != null && get(/databases/$(database)/documents/chats/$(chatId)).data.participants.hasAny([request.auth.uid]);
-      // Users cannot update or delete messages
-      allow update, delete: if false;
+      allow read, write: if false; // Deny all access to prevent accidental usage
     }
   }
 }

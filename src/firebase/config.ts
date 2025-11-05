@@ -6,5 +6,6 @@ export const firebaseConfig = {
   "authDomain": "denied-escape.firebaseapp.com",
   "storageBucket": "denied-escape.appspot.com",
   "measurementId": "",
-  "messagingSenderId": "908771853758"
+  "messagingSenderId": "908771853758",
+  "databaseURL": "https://denied-escape-default-rtdb.europe-west1.firebasedatabase.app/"
 };

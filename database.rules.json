@@ -1,0 +1,17 @@
+{
+  "rules": {
+    "messages": {
+      "$chatId": {
+        // Only participants of a chat can read or write messages to it.
+        // We look up the chat metadata in Firestore to verify the user's participation.
+        ".read": "auth != null && root.get(/databases/(default)/documents/chats/ + $chatId).data.participants.hasAny([auth.uid])",
+        ".write": "auth != null && root.get(/databases/(default)/documents/chats/ + $chatId).data.participants.hasAny([auth.uid])",
+
+        "$messageId": {
+          // Validate the structure of a new message
+          ".validate": "newData.hasChildren(['senderId', 'text', 'timestamp']) && newData.child('senderId').val() == auth.uid"
+        }
+      }
+    }
+  }
+}

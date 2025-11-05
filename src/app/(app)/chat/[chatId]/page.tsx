@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useParams, useRouter } from 'next/navigation';
-import { useAuth, useCollection, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { useAuth, useDoc, useFirestore, useMemoFirebase, useDatabase } from '@/firebase';
 import {
   collection,
   doc,
@@ -20,8 +20,9 @@ import {
   orderBy,
   updateDoc,
 } from 'firebase/firestore';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
+import { useRtdbList } from '@/firebase/rtdb';
+import { ref, push, serverTimestamp as rtdbServerTimestamp, set } from 'firebase/database';
+
 
 type User = {
   id: string;
@@ -32,7 +33,7 @@ type User = {
 };
 
 type Chat = {
-  id: string;
+  id:string;
   participants: string[];
   lastMessage?: string;
 };
@@ -47,10 +48,12 @@ type Message = {
 export default function ChatPage() {
   const { chatId } = useParams();
   const firestore = useFirestore();
+  const database = useDatabase(); // RTDB instance
   const { user: currentUser } = useAuth();
   const [newMessage, setNewMessage] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  // Still use Firestore for chat metadata
   const chatRef = useMemoFirebase(
     () => (firestore && chatId ? doc(firestore, 'chats', chatId as string) : null),
     [firestore, chatId]
@@ -67,70 +70,46 @@ export default function ChatPage() {
     [firestore, otherUserId]
   );
   const { data: otherUser } = useDoc<User>(otherUserRef);
-
-  const messagesQuery = useMemoFirebase(
-    () =>
-      firestore && chatId
-        ? query(collection(firestore, 'chats', chatId as string, 'messages'), orderBy('timestamp', 'asc'))
-        : null,
-    [firestore, chatId]
+  
+  // Use RTDB for messages
+  const messagesRef = useMemoFirebase(
+    () => (database && chatId ? ref(database, `messages/${chatId}`) : null),
+    [database, chatId]
   );
-  const { data: messages } = useCollection<Message>(messagesQuery);
+
+  const { data: messages } = useRtdbList<Message>(messagesRef);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
   useEffect(() => {
-    // Adds a small delay to ensure the DOM is updated
     setTimeout(scrollToBottom, 100);
   }, [messages]);
 
   const handleSendMessage = async (e: FormEvent) => {
     e.preventDefault();
-    if (newMessage.trim() === '' || !currentUser || !chatId || !firestore) return;
+    if (newMessage.trim() === '' || !currentUser || !chatId || !database || !firestore) return;
 
-    const currentChatRef = doc(firestore, 'chats', chatId as string);
-    const messagesCollectionRef = collection(firestore, 'chats', chatId as string, 'messages');
-    
     const messageData = {
       senderId: currentUser.uid,
       text: newMessage,
-      timestamp: serverTimestamp(),
+      timestamp: rtdbServerTimestamp(),
     };
     
-    const chatUpdateData = {
-      lastMessage: newMessage,
-    };
-
-    // No try/catch. Let errors propagate to be caught by the global error handler.
-    Promise.all([
-      addDoc(messagesCollectionRef, messageData),
-      updateDoc(currentChatRef, chatUpdateData),
-    ]).catch(async (error) => {
-        // Emit a specific error for the chat update failing
-        errorEmitter.emit(
-          'permission-error',
-          new FirestorePermissionError({
-            path: currentChatRef.path,
-            operation: 'update',
-            requestResourceData: chatUpdateData,
-          })
-        );
-        // And/or a different error for the message creation
-         errorEmitter.emit(
-          'permission-error',
-          new FirestorePermissionError({
-            path: messagesCollectionRef.path,
-            operation: 'create',
-            requestResourceData: messageData,
-          })
-        );
+    // 1. Push new message to Realtime Database
+    const newMessageRef = push(messagesRef!);
+    await set(newMessageRef, messageData);
+    
+    // 2. Update lastMessage in Firestore
+    const chatDocRef = doc(firestore, 'chats', chatId as string);
+    await updateDoc(chatDocRef, {
+        lastMessage: newMessage,
     });
 
     setNewMessage('');
   };
-
+  
   const getAvatar = (user: User | null | undefined) => {
     if (!user) return { imageUrl: '', imageHint: 'person' };
     if (user.avatarUrl) {
@@ -148,6 +127,15 @@ export default function ChatPage() {
   };
 
   const otherUserAvatar = getAvatar(otherUser);
+
+  // Convert RTDB timestamp to a readable format
+  const formatTimestamp = (timestamp: number) => {
+    if (!timestamp) return '';
+    return new Date(timestamp).toLocaleTimeString('it-IT', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
 
   return (
     <div className='flex h-screen flex-col bg-background text-foreground'>
@@ -223,8 +211,7 @@ export default function ChatPage() {
                   isCurrentUser ? 'order-first mr-2' : 'ml-2'
                 )}
               >
-                {msg.timestamp?.toDate().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) ||
-                  ''}
+                {formatTimestamp(msg.timestamp)}
               </p>
             </div>
           );

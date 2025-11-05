@@ -5,6 +5,7 @@ import { FirebaseApp } from 'firebase/app';
 import { Firestore, doc, setDoc, getDoc } from 'firebase/firestore';
 import { Auth, User, onAuthStateChanged, getRedirectResult, GoogleAuthProvider, linkWithCredential, AuthErrorCodes, signInWithCredential } from 'firebase/auth';
 import { FirebaseStorage } from 'firebase/storage';
+import { Database } from 'firebase/database';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener'
 import { useRouter } from 'next/navigation';
 
@@ -14,6 +15,7 @@ interface FirebaseProviderProps {
   firestore: Firestore;
   auth: Auth;
   storage: FirebaseStorage;
+  database: Database;
 }
 
 // Internal state for user authentication
@@ -31,6 +33,7 @@ export interface FirebaseContextState {
   firestore: Firestore | null;
   auth: Auth | null; // The Auth service instance
   storage: FirebaseStorage | null;
+  database: Database | null;
   // User authentication state
   user: User | null;
   isUserLoading: boolean; // True during initial auth check
@@ -44,6 +47,7 @@ export interface FirebaseServicesAndUser {
   firestore: Firestore;
   auth: Auth;
   storage: FirebaseStorage;
+  database: Database;
   user: User | null;
   isUserLoading: boolean;
   isRedirectResultLoading: boolean;
@@ -99,6 +103,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
   firestore,
   auth,
   storage,
+  database,
 }) => {
   const [userAuthState, setUserAuthState] = useState<UserAuthState>({
     user: null,
@@ -164,16 +169,17 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
 
   // Memoize the context value
   const contextValue = useMemo((): FirebaseContextState => {
-    const servicesAvailable = !!(firebaseApp && firestore && auth && storage);
+    const servicesAvailable = !!(firebaseApp && firestore && auth && storage && database);
     return {
       areServicesAvailable: servicesAvailable,
       firebaseApp: servicesAvailable ? firebaseApp : null,
       firestore: servicesAvailable ? firestore : null,
       auth: servicesAvailable ? auth : null,
       storage: servicesAvailable ? storage : null,
+      database: servicesAvailable ? database : null,
       ...userAuthState,
     };
-  }, [firebaseApp, firestore, auth, storage, userAuthState]);
+  }, [firebaseApp, firestore, auth, storage, database, userAuthState]);
 
   return (
     <FirebaseContext.Provider value={contextValue}>
@@ -194,7 +200,7 @@ export const useFirebase = (): FirebaseServicesAndUser => {
     throw new Error('useFirebase deve essere usato all\'interno di un FirebaseProvider.');
   }
 
-  if (!context.areServicesAvailable || !context.firebaseApp || !context.firestore || !context.auth || !context.storage) {
+  if (!context.areServicesAvailable || !context.firebaseApp || !context.firestore || !context.auth || !context.storage || !context.database) {
     throw new Error('Servizi principali di Firebase non disponibili. Controlla le props di FirebaseProvider.');
   }
 
@@ -203,6 +209,7 @@ export const useFirebase = (): FirebaseServicesAndUser => {
     firestore: context.firestore,
     auth: context.auth,
     storage: context.storage,
+    database: context.database,
     user: context.user,
     isUserLoading: context.isUserLoading,
     isRedirectResultLoading: context.isRedirectResultLoading,
@@ -232,6 +239,12 @@ export const useStorage = (): FirebaseStorage => {
 export const useFirebaseApp = (): FirebaseApp => {
   const { firebaseApp } = useFirebase();
   return firebaseApp;
+};
+
+/** Hook to access Realtime Database instance. */
+export const useDatabase = (): Database => {
+    const { database } = useFirebase();
+    return database;
 };
 
 type MemoFirebase <T> = T & {__memo?: boolean};
